@@ -4,16 +4,21 @@
 
 OpenRTAG is a robustness benchmark for text-attributed graph learning. Its **3 × 3 taxonomy** crosses text, structure, and labels with sparsity, noise, and imbalance to define nine degradation scenarios. The paper studies nine text-attributed graph datasets, with node classification as the main task and additional experiments on node clustering and link prediction.
 
-[Read the paper](https://arxiv.org/abs/2607.19108) · [Run the Cora example](#quick-start) · [Find a dataset](#datasets) · [Degradation scenarios](#degradation-scenarios) · [Find an experiment](#benchmark-experiments) · [Cite OpenRTAG](#citation)
-
-- **Run the benchmark.** The [Cora walkthrough](#quick-start) covers download, text encoding, clean and degraded runs, and CSV export.
-- **Set up a paper experiment.** See [Q1–Q5](#benchmark-experiments), the [experiment configurations](config/), and the [method preparation commands](textprocess/README.md#direct-execution).
+[Paper](https://arxiv.org/abs/2607.19108) · [Quick start](#quick-start) · [Datasets](#datasets) · [Degradation scenarios](#degradation-scenarios) · [Experiment settings](#experiment-settings) · [Q1–Q5](#benchmark-experiments) · [Citation](#citation)
 
 ## Quick start
 
 ### 1. Install dependencies
 
-Run the following commands from the repository root in a Python 3.12 environment. For a new environment, run `python -m venv .venv`, then activate it with `source .venv/bin/activate` on a Unix shell or `.\.venv\Scripts\Activate.ps1` on PowerShell.
+Clone the repository and create a Python 3.12 environment.
+
+```sh
+git clone https://github.com/vc6-1998/OpenRTAG.git
+cd OpenRTAG
+python -m venv .venv
+```
+
+Activate it with `source .venv/bin/activate` on a Unix shell or `.\.venv\Scripts\Activate.ps1` on PowerShell, then install the core dependencies.
 
 ```sh
 python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
@@ -76,7 +81,34 @@ OpenRTAG starts with a clean graph containing node text, edges, and class labels
 | **Structure** | Remove a sample of same-class edges (`structure_sparsity`) | Add spurious edges (`structure_noise`) | Remove edges incident to lower-degree nodes (`structure_imbalance`) |
 | **Labels** | Reduce available supervision (`label_sparsity`) | Flip a sample of labels (`label_noise`) | Downsample smaller classes (`label_imbalance`) |
 
-The [scenario guide](docs/reproduction.md#scenario-construction) describes the operators and their parameters. The benchmark also supports [two-factor scenarios](docs/reproduction.md#composite-scenarios) such as `text_sparsity__structure_sparsity`.
+The [scenario guide](docs/reproduction.md#scenario-construction) gives the selection rules and budgets for each operator. The benchmark also supports [two-factor scenarios](docs/reproduction.md#composite-scenarios) such as `text_sparsity__structure_sparsity`.
+
+## Experiment settings
+
+### Degradation strength
+
+The main repair comparisons (Q2–Q4) use the following settings. Pass the same values when generating a scenario, preparing method artifacts, and evaluating a run.
+
+| Parameter | Main setting | What it controls |
+| --- | ---: | --- |
+| `--node_ratio` | `0.4` | Node selection for text degradation and the label masking, flipping, or downsampling budget |
+| `--edge_ratio` | `0.4` | Edge addition or removal budget for structure degradation |
+| `--modify_ratio` | `0.8` | Strength of the edits on selected texts, including truncation, replacement, and corruption |
+
+In the low- versus high-strength comparisons, the values `0.2` and `0.8` apply to **`modify_ratio` for text**, **`edge_ratio` for structure**, and **`node_ratio` for labels**. Keep the other ratios fixed. Set `--node_ratio 0.4` explicitly for the main setting, since the command-line default is `0.2`.
+
+### Training and evaluation
+
+- **Splits and seeds.** The standard node split is 60% training, 20% validation, and 20% test. Label imbalance applies the node mask and splits the retained graph. Link prediction uses an 80/10/10 split of unique positive edges. The main repair results use training seeds `2025`, `2026`, and `2027` via `--seed 2025 --iter_time 3`. The node split is initialized once per runner invocation. Set `--seed 2025` separately when generating the scenario.
+- **Shared classifier.** The main repair comparisons use GCN. The shared node classifier uses Adam and selects the epoch by validation accuracy before reporting its corresponding test accuracy.
+- **Method settings.** The resolved YAML supplies training and preprocessing hyperparameters. The following Cora node-classification configurations illustrate where to find them.
+
+| Configuration | Hidden size | Learning rate | Weight decay | Dropout | Epochs | Method settings |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| [Base GCN](config/node_classification/structure_noise/base_cora.yml) | 64 | 0.01 | 0.0005 | 0.5 | 200 | Uses the scenario input directly |
+| [PoDA](config/node_classification/text_imbalance/poda_cora.yml) | 64 | 0.01 | 0.0005 | 0.5 | 200 | LLM batch 4, up to 1,500 input characters and 160 new tokens |
+| [GraphEdit](config/node_classification/structure_noise/graphedit_cora.yml) | 128 | 0.01 | 0.0005 | 0.5 | 200 | LLM batch 16, embedding batch 256 |
+| [TAM](config/node_classification/label_imbalance/tam_cora.yml) | 64 | 0.01 | 0.0005 | 0.5 | 200 | `alpha=2.5`, `beta=0.5`, `phi=1.2`, 5 warm-up epochs |
 
 ## Benchmark experiments
 
@@ -86,7 +118,7 @@ The [scenario guide](docs/reproduction.md#scenario-construction) describes the o
 | Q2–Q4 | Effectiveness, robustness, and efficiency of scenario-matched text, structure, and label repair | [Evaluation protocol](docs/reproduction.md#running-repairs-and-interpreting-results) · [Method preprocessing](textprocess/README.md) |
 | Q5 | Extension to node clustering, link prediction, and composite degradation | [Downstream tasks](docs/reproduction.md#node-clustering-and-link-prediction) · [Composite scenarios](docs/reproduction.md#composite-scenarios) |
 
-Select a dataset, task, scenario, and method using `--data_name`, `--task`, `--data_type`, and `--baseline`. For instance, [`graphedit_cora.yml`](config/node_classification/structure_noise/graphedit_cora.yml) contains the GraphEdit settings for Cora with structure noise. Prepare method-specific inputs using the [preprocessing guide](textprocess/README.md), then run with `--baseline graphedit --preprocess_mode cache_only` and the same dataset and scenario parameters. Use `--iter_time 3 --seed 2025` for three consecutive training seeds on a shared split.
+Select a dataset, task, scenario, and method using `--data_name`, `--task`, `--data_type`, and `--baseline`. The runner resolves the matching YAML under `config/<task>/<scenario>/`. For methods that use cached features or graph edits, follow the [preprocessing commands](textprocess/README.md#direct-execution) before running with `--preprocess_mode cache_only`.
 
 ### Repository layout
 

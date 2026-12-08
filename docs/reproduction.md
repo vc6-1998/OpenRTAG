@@ -29,21 +29,21 @@ Keep the encoder name and revision with the run. Dataset-specific files for auxi
 
 ## Scenario construction
 
-The [scenario constructor](../dataprocess/undesirable_data.py) saves modified arrays below each dataset's `processed/` directory. These operations create controlled degradations. Their effective sizes can depend on available nodes or edges.
+The [scenario constructors](../dataprocess/undesirable_data.py) write artifacts under each dataset's `processed/` directory. See the [experiment settings](../README.md#experiment-settings) for the main settings and the low/high comparisons. Use matching ratios when generating artifacts and running experiments.
 
-| Scenario | Operation |
+| Scenario | Selection and parameter settings |
 | --- | --- |
-| `text_sparsity` | Sample nodes and shorten their text by removing important words or sentences and applying truncation. |
-| `text_noise` | Replace words or passages, including with text drawn from other classes, and apply lighter character-level changes. |
-| `text_imbalance` | Preferentially sample smaller classes and apply stronger truncation and replacement to their texts. |
-| `structure_sparsity` | Remove a sample of same-class edges from the undirected graph. |
-| `structure_noise` | Add randomly sampled node pairs, rejecting existing edges and self-loops. |
-| `structure_imbalance` | Remove edges incident to lower-degree nodes. |
-| `label_sparsity` | Mark part of each class's labels as missing, prioritizing high-degree or high-homophily nodes. |
-| `label_noise` | Replace a sample of labels with a different class. The downstream training path consumes the altered supervision. |
-| `label_imbalance` | Save a node-retention mask that down-samples smaller classes. Loading this scenario also removes incident edges and remaps node IDs. |
+| `text_sparsity` | Sample nodes using `node_ratio`. Score words and sentences using class and neighborhood context, then delete selected content and truncate. The target token budget scales with `0.18 + 0.62 × modify_ratio` and the number of scored tokens. |
+| `text_noise` | Sample nodes using `node_ratio`. Apply word replacements, transfer passages from a different class, and introduce spelling or out-of-vocabulary noise. The passage-transfer probability is `0.20 + 0.45 × modify_ratio` for `modify_ratio` in `[0, 1]`. |
+| `text_imbalance` | Set the selection budget using `node_ratio` and prioritize classes with fewer nodes than the median class size. The target share of selected nodes from these classes is `0.70 + 0.20 × modify_ratio`, limited by availability. These nodes receive stronger truncation and replacement. |
+| `structure_sparsity` | Randomly remove same-class edges. The removal budget is `floor(edge_ratio × number of unique undirected edges)`, with at least one same-class edge retained when available. |
+| `structure_noise` | Add randomly sampled nonedges. The target count is `floor(edge_ratio × stored edge entries / 2)`. Reject self-loops and duplicate edges. |
+| `structure_imbalance` | Identify nodes at or below the 80th degree percentile. Sample `floor(edge_ratio × number of candidate incidences)` from their incident-edge list and remove the corresponding edges. |
+| `label_sparsity` | Set the class-wise budget to `floor(node_ratio × class size)` and rank labels by same-class neighbor share, normalized log degree, and a non-boundary score with weights `0.60`, `0.35`, and `0.05`. The loader masks the corresponding training labels. |
+| `label_noise` | Sample `floor(node_ratio × number of nodes)` and choose a different class uniformly for each. The loader uses the altered labels on the training split. |
+| `label_imbalance` | Select classes below the median size and drop `floor(node_ratio × class size)` nodes from each selected class. Save a retention mask. The loader removes incident edges, remaps node IDs, and splits the retained graph. |
 
-`node_ratio` controls node or label selection in the relevant operators, `modify_ratio` controls text modification intensity, and `edge_ratio` controls the edge budget. Use the same ratios when generating and loading artifacts. Structure and label scenarios use the core dependencies. To generate text scenarios, install the additional dependencies and prepare the sentence tokenizer data:
+Structure and label scenarios use the core dependencies. To generate text scenarios, install the additional dependencies and prepare the sentence tokenizer data.
 
 ```sh
 python -m pip install -r requirements-text.txt
