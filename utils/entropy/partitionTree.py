@@ -4,7 +4,6 @@ import copy
 import numpy as np
 import numba as nb
 import networkx as nx
-import matplotlib.pyplot as plt
 import torch
 
 def get_id():

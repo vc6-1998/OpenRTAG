@@ -1,5 +1,6 @@
 -r requirements-core.txt
 torch>=2.5.1
 torch-geometric==2.6.1
+numba>=0.67
 transformers==4.48.3
 sentence-transformers==3.4.1

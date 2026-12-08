@@ -4,7 +4,7 @@
 
 OpenRTAG is a robustness benchmark for text-attributed graph learning. Its **3 × 3 taxonomy** crosses text, structure, and labels with sparsity, noise, and imbalance to define nine degradation scenarios. The paper studies nine text-attributed graph datasets, with node classification as the main task and additional experiments on node clustering and link prediction.
 
-[Paper](https://arxiv.org/abs/2607.19108) · [Quick start](#quick-start) · [Datasets](#datasets) · [Degradation scenarios](#degradation-scenarios) · [Experiment settings](#experiment-settings) · [Q1–Q5](#benchmark-experiments) · [Citation](#citation)
+[Paper](https://arxiv.org/abs/2607.19108) · [Quick start](#quick-start) · [Datasets](#datasets) · [Degradation scenarios](#degradation-scenarios) · [Experiment settings](#experiment-settings) · [Experiments and methods](#benchmark-experiments) · [Citation](#citation)
 
 ## Quick start
 
@@ -110,16 +110,20 @@ In the low- versus high-strength comparisons, the values `0.2` and `0.8` apply t
 
 Select a dataset, task, scenario, and method using `--data_name`, `--task`, `--data_type`, and `--baseline`. The runner logs the resolved YAML path. For methods that use cached features or graph edits, follow the [preprocessing commands](textprocess/README.md#direct-execution) before running with `--preprocess_mode cache_only`.
 
-### Repository layout
+### Baseline command names
 
-| Path | Contents |
+Use `--baseline base` for the unrepaired reference and select its backbone with `--backbone gcn`, `--backbone gat`, or `--backbone graphsage`. For node-classification repairs, use one of the IDs below and check the linked configurations for the dataset you want to run.
+
+| Scenario | `--baseline` |
 | --- | --- |
-| [`config/`](config/) | Experiment settings organized by task, scenario, method, and dataset |
-| [`dataprocess/`](dataprocess/) | Dataset loading and degradation constructors |
-| [`backbone/`](backbone/) · [`baseline/`](baseline/) | Graph backbones and scenario-matched repair methods |
-| [`task/`](task/) | Training and metrics for classification, clustering, and link prediction |
-| [`textprocess/`](textprocess/) | Embedding utilities and method-specific artifact preparation |
-| [`tools/`](tools/) | Public-data import and repository checks |
+| [Text sparsity](config/node_classification/text_sparsity) | `bert`, `ngram`, `poda`, `ultratag_s` |
+| [Text noise](config/node_classification/text_noise) | `bert`, `ctd_mlm`, `regex` |
+| [Text imbalance](config/node_classification/text_imbalance) | `bert`, `ngram`, `poda`, `ultratag_s` |
+| [Structure sparsity](config/node_classification/structure_sparsity), [structure noise](config/node_classification/structure_noise) | `gaugllm`, `graphedit`, `hesgsl`, `langgsl`, `llm4rgnn`, `segsl`, `stable`, `sublime` |
+| [Structure imbalance](config/node_classification/structure_imbalance) | `graphpatcher`, `lte4g`, `tailgnn`, `tam`, `topoauc` |
+| [Label sparsity](config/node_classification/label_sparsity) | `grafn`, `graphhop`, `pignn`, `rtgnn` |
+| [Label noise](config/node_classification/label_noise) | `llm_gcn`, `pignn`, `rncgln`, `rtgnn` |
+| [Label imbalance](config/node_classification/label_imbalance) | `graphsha`, `lte4g`, `tam`, `topoauc` |
 
 ## Acknowledgments
 
