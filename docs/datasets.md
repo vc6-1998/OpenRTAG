@@ -1,18 +1,24 @@
 # Dataset sources
 
-The table lists the public sources for the nine datasets in the main OpenRTAG evaluation. The counts describe the clean OpenRTAG inputs. Edge counts are entries in the edge index after the loader makes the graph undirected and removes duplicate entries. Upstream projects may report counts for their original graphs. The counts also match the corresponding entries in Appendix H, Table 6 of [LLaTA](https://arxiv.org/html/2503.21223v6).
+Use the Hugging Face links below to open the source files for each dataset. Counts describe the benchmark's clean graphs. Edge entries are counted after the loader makes the graph undirected and removes duplicate entries.
 
-| OpenRTAG ID | Nodes | Edge entries | Classes | Public source and version details |
+| OpenRTAG ID | Nodes | Edge entries | Classes | Hugging Face |
 | --- | ---: | ---: | ---: | --- |
-| `cora` | 2,708 | 10,556 | 7 | Citation graph with paper titles and abstracts. See the [public Cora import](#import-public-cora) for the tested Graph-COM release. |
-| `citeseer` | 3,186 | 8,450 | 6 | Text-attributed CiteSeer variant from the [Graph-LLM collection](https://github.com/CurryTang/Graph-LLM#dataset). All 3,186 text entries in node order match the [pinned Graph-COM text file](https://huggingface.co/datasets/Graph-COM/Text-Attributed-Graphs/blob/c9fc08d286d11f164ea8cb61ded3179d23037f05/citeseer/raw_texts.pt). This check covers the text sequence. |
-| `instagram` | 11,339 | 144,010 | 2 | Account following graph with profile text, published by [GraphAdapter](https://github.com/zjunet/GraphAdapter#how-to-use-our-code). The [GLBench release](https://github.com/NineAbyss/GLBench#datasets) includes the corresponding dataset and reports the same counts. |
-| `wikics` | 11,701 | 431,726 | 10 | The [official Wiki-CS release](https://github.com/pmernyei/wiki-cs-dataset#loading-from-file) matches the archived undirected graph and node-ordered labels. The converter below also reproduces all 11,701 archived text strings in node order. |
-| `pubmed` | 19,717 | 88,648 | 3 | Citation graph with biomedical paper text. Text-attributed releases are available from [Graph-LLM](https://github.com/CurryTang/Graph-LLM#dataset) and [TAPE](https://github.com/XiaoxinHe/TAPE). |
-| `children` | 23,327 | 240,604 | 12 | Amazon Books graph in the CS-TAG family. The available experiment archive contains the 23,327-node variant reported in [LLaTA Table 6](https://arxiv.org/html/2503.21223v6). The full [CS-TAG Books-Children package](https://huggingface.co/datasets/Sherirto/CSTAG/tree/main/Children) contains 76,875 nodes and 24 classes. Rebuilding the smaller variant from that package requires the original node selection. |
-| `photo` | 48,362 | 873,793 | 12 | Text-attributed electronics graph from [CS-TAG Ele-Photo](https://huggingface.co/datasets/Sherirto/CSTAG/tree/main/Photo). This is the 48,362-node CS-TAG variant. Configurations that use the bundled Photo loader also expect `raw/class_emb.npy` as an auxiliary input. |
-| `history` | 41,551 | 503,180 | 12 | Amazon Books graph with titles and descriptions from [CS-TAG Books-History](https://huggingface.co/datasets/Sherirto/CSTAG/tree/main/History). |
-| `arxiv` | 169,343 | 2,315,598 | 40 | [OGB ogbn-arxiv](https://ogb.stanford.edu/docs/nodeprop/#ogbn-arxiv) with [Stanford titles and abstracts](https://snap.stanford.edu/ogb/data/misc/ogbn_arxiv/) or the corresponding [CS-TAG release](https://huggingface.co/datasets/Sherirto/CSTAG/tree/main/Arxiv). Join the Stanford text by paper ID using the OGB node-to-paper mapping. |
+| `cora` | 2,708 | 10,556 | 7 | [Files](https://huggingface.co/datasets/Graph-COM/Text-Attributed-Graphs/tree/c9fc08d286d11f164ea8cb61ded3179d23037f05/cora) |
+| `citeseer` | 3,186 | 8,450 | 6 | [Files](https://huggingface.co/datasets/Graph-COM/Text-Attributed-Graphs/tree/c9fc08d286d11f164ea8cb61ded3179d23037f05/citeseer) |
+| `instagram` | 11,339 | 144,010 | 2 | [Files](https://huggingface.co/datasets/Allen-UQ/CNY-data/blob/99f2dc0b46da19f76a3830fa264105e533c33f70/raw_datasets/instagram.pt) |
+| `wikics` | 11,701 | 431,726 | 10 | [Files](https://huggingface.co/datasets/Graph-COM/Text-Attributed-Graphs/tree/c9fc08d286d11f164ea8cb61ded3179d23037f05/wikics) |
+| `pubmed` | 19,717 | 88,648 | 3 | [Files](https://huggingface.co/datasets/Graph-COM/Text-Attributed-Graphs/tree/c9fc08d286d11f164ea8cb61ded3179d23037f05/pubmed) |
+| `children` | 23,327 | 240,604 | 12 | [Files](https://huggingface.co/datasets/Sherirto/CSTAG/tree/7e59eaee59c806a0a1119f6c432437e85cf53d0b/Children) |
+| `photo` | 48,362 | 873,793 | 12 | [Files](https://huggingface.co/datasets/Sherirto/CSTAG/tree/7e59eaee59c806a0a1119f6c432437e85cf53d0b/Photo) |
+| `history` | 41,551 | 503,180 | 12 | [Files](https://huggingface.co/datasets/Sherirto/CSTAG/tree/7e59eaee59c806a0a1119f6c432437e85cf53d0b/History) |
+| `arxiv` | 169,343 | 2,315,598 | 40 | [Files](https://huggingface.co/datasets/Heinz217/GraspLLM-Datasets/tree/1bfe06949c18a9f76982a029dc2fc1e9f91a7978/ogbn-arxiv) |
+
+### Preparation notes
+
+- **Cora and Wiki-CS.** Follow the [Cora import](#import-public-cora) or the [official Wiki-CS JSON import](#import-wiki-cs-from-its-official-release) for worked examples.
+- **Children.** The benchmark uses the 23,327-node, 12-class variant reported in [LLaTA Table 6](https://arxiv.org/html/2503.21223v6). The linked files cover the full CS-TAG collection of 76,875 nodes and 24 classes.
+- **Photo.** Configurations using the Photo loader also expect the auxiliary `raw/class_emb.npy` file.
 
 Keep node IDs, labels, text, and embeddings aligned. Record the dataset version, text formatting, and encoder for each run, and use perturbations and method caches prepared from the corresponding input. Consult the source dataset's documentation before redistributing data files.
 
