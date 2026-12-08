@@ -24,10 +24,9 @@ Keep node IDs, labels, text, and embeddings aligned. Record the dataset version,
 
 ## Import public Cora
 
-Use the [pinned Graph-COM Cora bundle](https://huggingface.co/datasets/Graph-COM/Text-Attributed-Graphs/blob/c9fc08d286d11f164ea8cb61ded3179d23037f05/cora/processed_data.pt). It contains the graph, labels, and text in one node order. From the repository root, after installing the core dependencies, run:
+Use the [pinned Graph-COM Cora bundle](https://huggingface.co/datasets/Graph-COM/Text-Attributed-Graphs/blob/c9fc08d286d11f164ea8cb61ded3179d23037f05/cora/processed_data.pt). It contains the graph, labels, and text in one node order. Install the [requirements](../requirements.txt), then run the following commands from the repository root.
 
 ```sh
-python -m pip install torch-geometric==2.6.1 transformers==4.48.3 sentence-transformers==3.4.1
 curl -fL --create-dirs https://huggingface.co/datasets/Graph-COM/Text-Attributed-Graphs/resolve/c9fc08d286d11f164ea8cb61ded3179d23037f05/cora/processed_data.pt -o datasets/cora-processed.pt
 python -m tools.prepare_cora --bundle datasets/cora-processed.pt --data_root datasets
 python build_embeddings.py --data cora --data_root datasets --model_path sentence-transformers/all-MiniLM-L6-v2 --device cpu --skip_text_scenarios
@@ -50,10 +49,9 @@ Run the converter from the OpenRTAG repository root. It preserves the official n
 
 ## Run Wiki-CS with a fresh encoder cache
 
-Use [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) to encode the imported articles. Pass its local directory for offline use, or use `--model_path sentence-transformers/all-MiniLM-L6-v2` to load from the Hub. After installing the core dependencies, run these commands from the repository root:
+Use [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) to encode the imported articles. Pass its local directory for offline use, or use `--model_path sentence-transformers/all-MiniLM-L6-v2` to load from the Hub. Install the [requirements](../requirements.txt) before running these commands.
 
 ```sh
-python -m pip install sentence-transformers
 python build_embeddings.py --data wikics --data_root datasets --model_path /path/to/all-MiniLM-L6-v2 --device cpu --batch_size 64 --skip_text_scenarios
 python data_generation.py --data_name wikics --data_root datasets --log_dir log/wikics_public --gen_types structure_noise --seed 2025 --node_ratio 0.4 --edge_ratio 0.4 --modify_ratio 0.8
 python main.py --data_name wikics --data_root datasets --log_dir log/wikics_public --data_type normal --baseline base --backbone gcn --device cpu --seed 2025 --node_ratio 0.4 --edge_ratio 0.4 --modify_ratio 0.8

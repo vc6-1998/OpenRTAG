@@ -19,7 +19,7 @@ datasets/
 
 Provide either a NumPy text array or a UTF-8 JSON array of strings. Both the dataset loader and embedding builder read these formats. The loader creates a local `processed/cora.graph` cache when needed. Start with a fresh processed directory if the topology or labels change. Use only data and cached files you trust, since graph caches use Python serialization. Features must have one row per node. Edge arrays must have shape `(2, E)` and use integer node IDs from zero through the last node.
 
-If you have the raw files but need `processed/x.npy`, install `sentence-transformers` and supply the path to a local sentence encoder:
+If you have the raw files but need `processed/x.npy`, install the [requirements](../requirements.txt) and supply the path to a local sentence encoder.
 
 ```sh
 python build_embeddings.py --data cora --data_root datasets --model_path /path/to/encoder --device cpu --skip_text_scenarios
@@ -65,15 +65,41 @@ For text scenarios, run the embedding builder again with `--skip_base` after gen
 
 ### Composite scenarios
 
-Prepare the two component scenarios first, then join their names with `__` in `--data_type`. For joint text and structure sparsity, use `--data_type text_sparsity__structure_sparsity`. The [scenario parser](../dataprocess/scenarios.py) and [task configurations](../config/) define the available combinations and methods.
+Q5 compares unrepaired GCN and scenario-matched methods on Cora and Wiki-CS under four two-factor degradations.
+
+| Pair | `--data_type` |
+| --- | --- |
+| Text sparsity and structure sparsity | `text_sparsity__structure_sparsity` |
+| Text noise and structure noise | `text_noise__structure_noise` |
+| Text sparsity and label imbalance | `text_sparsity__label_imbalance` |
+| Structure noise and label noise | `structure_noise__label_noise` |
+
+Generate both component artifacts first. If a component changes the text, encode its degraded texts with `build_embeddings.py --skip_base`. Join the component names with `__` when invoking the evaluator. For example, prepare and evaluate structure noise with label noise on Cora.
+
+```sh
+python data_generation.py --data_name cora --gen_types structure_noise label_noise --node_ratio 0.4 --edge_ratio 0.4 --modify_ratio 0.8 --seed 2025
+python main.py --data_name cora --data_type structure_noise__label_noise --task node_classification --baseline base --backbone gcn --node_ratio 0.4 --edge_ratio 0.4 --modify_ratio 0.8 --seed 2025 --iter_time 3 --device cpu
+```
+
+The logs identify the configuration used for a composite run. When a dedicated composite YAML is absent, the runner looks for a component configuration and then for a clean configuration.
 
 ## Running repairs and interpreting results
 
 - Select a configuration by task, dataset, degradation, and CLI baseline name. For example, `--baseline graphedit` selects [`graphedit_cora.yml`](../config/node_classification/structure_noise/graphedit_cora.yml) for Cora node classification under structure noise.
 - Start with `--preprocess_mode cache_only` when evaluating existing artifacts. For text repairs such as PoDA, a missing cache reports the expected feature file and preparation command. Where a repair implements on-demand preparation, `auto_generate` can run extra preprocessing. Check the method's dependencies, model settings, and expected inputs first. Hosted API examples require environment variables shown in [`.env.example`](../.env.example).
 - Keep the data and artifact versions, seeds, ratios, resolved configuration, and software environment with the run. Within one command, the loader creates the dataset split once using the initial seed. The runner then advances the training seed for each repeat. Cached historical perturbations and newly generated inputs can differ even when their scenario names agree.
-- The default metrics are accuracy for node classification, NMI for clustering, and ROC AUC for link prediction. Compare scores on the same evaluation population. Under label imbalance, the shared classifier evaluates minority-class test nodes, while some method-specific implementations evaluate the full test split. Check the evaluator before comparing those scores.
-- Distinguish evaluation using prepared caches from end-to-end timing including artifact preparation. The runner records training and evaluation durations separately from overall process time.
+
+### Reading results
+
+| Quantity | Calculation |
+| --- | --- |
+| Robustness drop (Q1) | Clean score minus degraded score for the same method |
+| Repair gain (Q2–Q4) | Repaired score minus unrepaired score on the same degraded input |
+| Composite drop (Q5) | Clean GCN score minus the score under the composite scenario |
+
+Match the dataset, split, and evaluation population before taking differences. Classification accuracy is recorded in percent, so its differences are in percentage points. The primary metrics for clustering and link prediction are NMI and ROC AUC. For label imbalance, the shared classifier scores minority-class test nodes. Check the evaluation population before comparing a method-specific evaluator to the shared one.
+
+If you pass a clean reference score with `--normal_ref`, the runner also records `drop_vs_normal`. For end-to-end runtime comparisons, include artifact preparation and the run that consumes those artifacts. The runner's metrics record the stages performed by that invocation.
 
 ## Node clustering and link prediction
 

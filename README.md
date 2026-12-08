@@ -10,29 +10,19 @@ OpenRTAG is a robustness benchmark for text-attributed graph learning. Its **3 �
 
 ### 1. Install dependencies
 
-Clone the repository and create a Python 3.12 environment.
+Install the [requirements](requirements.txt) in a Python 3.12 environment.
 
 ```sh
-git clone https://github.com/vc6-1998/OpenRTAG.git
-cd OpenRTAG
-python -m venv .venv
+python -m pip install -r requirements.txt
 ```
 
-Activate it with `source .venv/bin/activate` on a Unix shell or `.\.venv\Scripts\Activate.ps1` on PowerShell, then install the core dependencies.
-
-```sh
-python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-python -m pip install -r requirements-core.txt
-```
-
-For CUDA, use the build for your system and pass `--device cuda:0` to the runner. For the GAT backbone, install `torch-geometric`. [PyTorch installation guide](https://pytorch.org/get-started/locally/) · [PyG installation guide](https://pytorch-geometric.readthedocs.io/en/latest/install/installation.html)
+For GPU runs, select the appropriate [PyTorch build](https://pytorch.org/get-started/locally/) and use `--device cuda:0`.
 
 ### 2. Download Cora and encode the node text
 
 The public Cora bundle contains the graph, labels, and node text together. The importer records the upstream revision and writes OpenRTAG's input files under `datasets/cora/`.
 
 ```sh
-python -m pip install torch-geometric==2.6.1 transformers==4.48.3 sentence-transformers==3.4.1
 curl -fL --create-dirs https://huggingface.co/datasets/Graph-COM/Text-Attributed-Graphs/resolve/c9fc08d286d11f164ea8cb61ded3179d23037f05/cora/processed_data.pt -o datasets/cora-processed.pt
 python -m tools.prepare_cora --bundle datasets/cora-processed.pt --data_root datasets
 python build_embeddings.py --data cora --data_root datasets --model_path sentence-transformers/all-MiniLM-L6-v2 --device cpu --skip_text_scenarios
@@ -67,7 +57,7 @@ The output directory contains a text log and a metrics JSON for each run, plus t
 | History | `history` | 41,551 | 12 | [Files](https://huggingface.co/datasets/Sherirto/CSTAG/tree/7e59eaee59c806a0a1119f6c432437e85cf53d0b/History) |
 | Arxiv | `arxiv` | 169,343 | 40 | [Files](https://huggingface.co/datasets/Heinz217/GraspLLM-Datasets/tree/1bfe06949c18a9f76982a029dc2fc1e9f91a7978/ogbn-arxiv) |
 
-The counts describe the benchmark graphs. The [dataset guide](docs/datasets.md) includes edge counts, preparation notes, and import examples.
+The counts describe the benchmark graphs. See the [dataset guide](docs/datasets.md) for edge counts and import examples, and the [input file layout](docs/reproduction.md#dataset-layout) to use a dataset you have already downloaded.
 
 ## Degradation scenarios
 
@@ -114,11 +104,11 @@ In the low- versus high-strength comparisons, the values `0.2` and `0.8` apply t
 
 | Paper | Evaluation | Repository guide |
 | --- | --- | --- |
-| Q1 | Scenario validity and backbone robustness across GNNs, LLM-GNNs, and an OpenGraph case study | [Scenario construction](docs/reproduction.md#scenario-construction) · [Experiment configurations](config/) |
-| Q2–Q4 | Effectiveness, robustness, and efficiency of scenario-matched text, structure, and label repair | [Evaluation protocol](docs/reproduction.md#running-repairs-and-interpreting-results) · [Method preprocessing](textprocess/README.md) |
+| Q1 | Scenario validity and backbone robustness across GNNs, LLM-GNNs, and an [OpenGraph](https://github.com/HKUDS/OpenGraph) case study | [Scenario construction](docs/reproduction.md#scenario-construction) · [Experiment configurations](config/) |
+| Q2–Q4 | Effectiveness, robustness, and efficiency of scenario-matched text, structure, and label repair | [Run GraphEdit](textprocess/README.md#graphedit-preparation-and-evaluation) · [Run PoDA](textprocess/README.md#poda-generation-and-evaluation) · [Read the results](docs/reproduction.md#reading-results) |
 | Q5 | Extension to node clustering, link prediction, and composite degradation | [Downstream tasks](docs/reproduction.md#node-clustering-and-link-prediction) · [Composite scenarios](docs/reproduction.md#composite-scenarios) |
 
-Select a dataset, task, scenario, and method using `--data_name`, `--task`, `--data_type`, and `--baseline`. The runner resolves the matching YAML under `config/<task>/<scenario>/`. For methods that use cached features or graph edits, follow the [preprocessing commands](textprocess/README.md#direct-execution) before running with `--preprocess_mode cache_only`.
+Select a dataset, task, scenario, and method using `--data_name`, `--task`, `--data_type`, and `--baseline`. The runner logs the resolved YAML path. For methods that use cached features or graph edits, follow the [preprocessing commands](textprocess/README.md#direct-execution) before running with `--preprocess_mode cache_only`.
 
 ### Repository layout
 

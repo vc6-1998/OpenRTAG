@@ -58,7 +58,7 @@ class GraphEdit(nn.Module):
             artifact_name="GraphEdit structure action cache",
             prepare_hint=(
                 "Please run `python textprocess/methods/graphedit_prep.py --data <data_name> --data_type <scenario> "
-                "--node_ratio <node_ratio> --edge_ratio <edge_ratio> --modify_ratio <modify_ratio> --mode prepare` first."
+                "--node_ratio <node_ratio> --edge_ratio <edge_ratio> --modify_ratio <modify_ratio>` first."
             ),
             generator=lambda: __import__(
                 "textprocess.methods.graphedit_prep",

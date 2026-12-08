@@ -93,7 +93,7 @@ Or set environment variables:
 
 ## PoDA generation and evaluation
 
-Prepare the [base and scenario embeddings](../docs/reproduction.md#dataset-layout) first. Install `transformers` and `sentence-transformers`, and supply a local chat model with a tokenizer chat template and a local sentence encoder.
+Prepare the [base and scenario embeddings](../docs/reproduction.md#dataset-layout) and install the [requirements](../requirements.txt). Supply a local chat model with a tokenizer chat template and a local sentence encoder.
 
 ```sh
 python textprocess/methods/poda_prep.py --data cora --data_root datasets --data_type text_imbalance --node_ratio 0.4 --edge_ratio 0.4 --modify_ratio 0.8 --mode prepare --device cuda:0 --llm_model_path /path/to/chat-model --embedding_model_path /path/to/sentence-encoder
@@ -101,6 +101,18 @@ python main.py --data_name cora --data_root datasets --data_type text_imbalance 
 ```
 
 The preparation step rewrites the perturbed nodes and writes a node-aligned text file and feature matrix under `datasets/cora/artifacts/text_imbalance/`. Keep the same dataset and scenario ratios for evaluation.
+
+## GraphEdit preparation and evaluation
+
+Start from the [prepared Cora input](../README.md#2-download-cora-and-encode-the-node-text), including clean text embeddings. Install the [requirements](../requirements.txt) and provide the local directory of a chat model. These commands generate the degraded graph, prepare graph-edit actions, and evaluate them with GCN.
+
+```sh
+python data_generation.py --data_name cora --gen_types structure_noise --edge_ratio 0.4 --seed 2025
+python textprocess/methods/graphedit_prep.py --data cora --data_type structure_noise --node_ratio 0.4 --edge_ratio 0.4 --modify_ratio 0.8 --llm_model_path /path/to/chat-model --batch_size 16 --device cuda:0
+python main.py --data_name cora --data_type structure_noise --task node_classification --baseline graphedit --backbone gcn --node_ratio 0.4 --edge_ratio 0.4 --modify_ratio 0.8 --seed 2025 --iter_time 3 --preprocess_mode cache_only --device cuda:0
+```
+
+The second command writes `graphedit_structure_actions__nr0.4__er0.4__mr0.8.npy` under `datasets/cora/artifacts/structure_noise/`. Use the same dataset, scenario, and ratios for preprocessing and evaluation so the runner selects the matching cache.
 
 ## Optional API credentials
 
