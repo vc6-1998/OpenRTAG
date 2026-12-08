@@ -1,0 +1,28 @@
+algorithm: 'LangGSL'
+task: 'node_classification'
+backbone: 'gcn'
+
+method:
+  langgsl_lr_lm: 0.00005      # 论文搜索空间为 1e-5/2e-5/5e-5，默认先取 5e-5
+  langgsl_lr_gslm: 0.01       # GSLM (GCN) 学习率
+  langgsl_alpha: 0.5          # LM Loss 中 KL 散度权重
+  langgsl_beta: 0.5           # GSLM Loss 中伪标签项权重
+  langgsl_k: 10               # kNN 建图的 k
+  langgsl_clean: false        # 是否先用 LLM 清洗文本，再使用 cleaned embedding
+  epochs: 200                 # LangGSL 本体训练轮数
+
+downstream:
+  lr: 0.01
+  weight_decay: 0.0005
+  hidden_dim: 128
+  dropout: 0.5
+  epochs: 200
+
+preprocess:
+  mode: cache_only
+  llm_model_path: null
+  embedding_model_path: null
+
+runtime:
+  debug: true
+  need_graph: true

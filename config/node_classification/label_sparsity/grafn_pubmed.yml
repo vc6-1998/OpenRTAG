@@ -1,0 +1,30 @@
+algorithm: 'GraFN'
+task: 'node_classification'
+backbone: 'gcn'
+
+method:
+  grafn_hidden_dim: 128
+  grafn_rep_dim: 128
+  grafn_lr: 0.001
+  grafn_weight_decay: 0.0005
+  grafn_tau: 0.1
+  grafn_threshold: 0.9
+  grafn_lam: 1.0
+  grafn_lam2: 0.5
+  grafn_df_1: 0.5
+  grafn_de_1: 0.5
+  grafn_df_2: 0.2
+  grafn_de_2: 0.2
+  grafn_patience: 200
+  epochs: 400
+
+downstream:
+  lr: 0.01
+  weight_decay: 0.0005
+  hidden_dim: 64
+  dropout: 0.5
+  epochs: 200
+
+runtime:
+  debug: true
+  need_graph: true

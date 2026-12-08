@@ -1,0 +1,23 @@
+algorithm: 'GraphPatcher'
+task: 'node_classification'
+backbone: 'gcn'
+
+method:
+  gp_pretrain_ep: 500     # 目标 GNN 预训练轮数
+  gp_lr: 0.001            # 生成器的学习率
+  gp_gen_hidden: 64       # 生成器的隐藏层维度
+  gp_drop_rate: 0.5       # 最大的 Corruption Rate (Drop Edge)
+  gp_steps: 3             # 迭代 Patch 的步数 (M in paper)
+  gp_alpha: 1.0           # Reconstruction Loss 的权重
+  gp_batch_size: 256      # 训练生成器时的 Batch Size
+
+downstream:
+  lr: 0.01                # Target GNN 的学习率
+  weight_decay: 0.0005
+  hidden_dim: 64
+  dropout: 0.5
+  epochs: 200             # 生成器训练轮数 (Generator Epochs)
+
+runtime:
+  debug: true
+  need_graph: true

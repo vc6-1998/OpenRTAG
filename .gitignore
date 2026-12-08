@@ -1,0 +1,12 @@
+/datasets/
+/log/
+/pdf/
+/.venv*/
+*.pyc
+__pycache__/
+
+# Local API credentials; never include these in a public release.
+.env
+.env.*
+!.env.example
+*.credentials.local.*

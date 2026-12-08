@@ -1,0 +1,4 @@
+# Install alongside requirements-core.txt for text scenario generation.
+nltk>=3.9
+nlpaug
+spacy

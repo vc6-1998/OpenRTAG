@@ -1,0 +1,28 @@
+algorithm: 'LLM4RGNN'
+task: 'node_classification'   
+backbone: 'gcn'
+
+method:
+  llm4rgnn_beta: 4            # 剪枝阈值：LLM评分 <= 4 的边将被删除
+  llm4rgnn_gamma: 0.95        # 复用 LLM4RGNN 论文搜索空间中的默认中值
+  llm4rgnn_k: 9               # 复用 LLM4RGNN 论文搜索空间上界
+  llm4rgnn_hidden_dim: 64     # EdgePredictor 的隐藏层维度
+  lr_edge: 0.01               # EdgePredictor 学习率
+
+downstream:
+  lr: 0.01
+  weight_decay: 0.0005
+  hidden_dim: 64
+  dropout: 0.5
+  epochs: 200
+
+preprocess:
+  mode: cache_only
+  llm_model_path: null
+  embedding_model_path: null
+  llm_batch_size: 16
+  embedding_batch_size: 256
+
+runtime:
+  debug: true
+  need_graph: true

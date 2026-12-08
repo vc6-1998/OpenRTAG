@@ -1,0 +1,27 @@
+algorithm: 'GraphHop'
+task: 'node_classification'
+backbone: 'gcn'
+
+method:
+  graphhop_iterations: 100
+  graphhop_inner_epochs: 1000
+  graphhop_early_stopping: 10
+  graphhop_temperature: 0.1
+  graphhop_alpha: 10.0
+  graphhop_beta: 1.0
+  graphhop_w1: 0.5
+  graphhop_w2: 0.5
+  graphhop_batch_prop: 512
+  graphhop_lr: 0.01
+  graphhop_weight_decay: 0.00005
+
+downstream:
+  lr: 0.01
+  weight_decay: 0.0005
+  hidden_dim: 64
+  dropout: 0.5
+  epochs: 200
+
+runtime:
+  debug: true
+  need_graph: true

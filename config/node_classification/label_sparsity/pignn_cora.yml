@@ -1,0 +1,18 @@
+algorithm: 'PIGNN'
+task: 'node_classification'
+backbone: 'gcn'
+
+method:
+  pignn_start_epoch: 200   # PI 标签估计器的 Warm-up 轮数
+  pignn_alpha: 1.0         # PI 正则化损失的权重
+
+downstream:
+  lr: 0.01                 # 论文代码推荐 1e-2
+  weight_decay: 0.0005     # 论文代码推荐 5e-4
+  hidden_dim: 16           # GCN 隐藏层维度
+  dropout: 0.5
+  epochs: 400
+
+runtime:
+  debug: true
+  need_graph: true

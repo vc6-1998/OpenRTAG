@@ -1,0 +1,22 @@
+algorithm: 'TailGNN'
+task: 'node_classification'
+backbone: 'gcn'
+
+method:
+  tailgnn_hidden: 64          # 隐藏层维度
+  tailgnn_eta: 0.01           # Adversarial loss weight
+  tailgnn_mu: 0.001           # Similarity loss weight
+  tailgnn_g_sigma: 1.0        # Generator noise sigma
+  tailgnn_k: 5                # Link dropout 中的 k (保留邻居数)
+  tailgnn_sep_degree: 5       # 划分 head/tail 节点的阈值
+
+downstream:
+  lr: 0.01
+  weight_decay: 0.0005
+  hidden_dim: 64
+  epochs: 200
+  dropout: 0.5
+
+runtime:
+  debug: true
+  need_graph: true

@@ -1,0 +1,26 @@
+algorithm: 'PoDA'
+task: 'node_classification'
+backbone: 'gcn'
+
+downstream:
+  lr: 0.01
+  weight_decay: 0.0005
+  hidden_dim: 64
+  dropout: 0.5
+  epochs: 200
+
+preprocess:
+  mode: cache_only
+  artifact_filename: poda_x_generated.npy
+  prepare_hint: "python textprocess/methods/poda_prep.py --data <data_name> --data_type <scenario> --node_ratio <node_ratio> --modify_ratio <modify_ratio> --mode prepare"
+  poda:
+    llm_model_path: null
+    embedding_model_path: null
+    llm_batch_size: 4
+    embedding_batch_size: 256
+    max_input_chars: 1500
+    max_new_tokens: 160
+
+runtime:
+  debug: true
+  need_graph: true

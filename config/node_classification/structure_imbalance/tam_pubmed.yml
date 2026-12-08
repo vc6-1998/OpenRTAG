@@ -1,0 +1,20 @@
+algorithm: 'TAM'
+task: 'node_classification'
+backbone: 'gcn'
+
+method:
+  tam_alpha: 2.5              # ACM term intensity (论文建议范围 0.25~2.5)
+  tam_beta: 0.5               # ADM term intensity (论文建议范围 0.125~0.5)
+  tam_temp_phi: 1.2           # Class-wise temperature hyperparameter
+  tam_warmup: 5               # Warmup epochs before applying TAM
+
+downstream:
+  lr: 0.01
+  weight_decay: 0.0005
+  hidden_dim: 64
+  dropout: 0.5
+  epochs: 200
+
+runtime:
+  debug: true
+  need_graph: true

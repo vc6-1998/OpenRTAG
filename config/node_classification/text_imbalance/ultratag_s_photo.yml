@@ -1,0 +1,28 @@
+algorithm: 'UltraTAG_S'
+task: 'node_classification'
+backbone: 'gcn'
+
+downstream:
+  lr: 0.01
+  weight_decay: 0.0005
+  hidden_dim: 64
+  dropout: 0.5
+  epochs: 200
+
+preprocess:
+  mode: cache_only
+  artifact_filename: ultratag_s_x_generated.npy
+  prepare_hint: "python textprocess/methods/ultratag_s_prep.py --data <data_name> --data_type <scenario> --node_ratio <node_ratio> --modify_ratio <modify_ratio> --mode prepare"
+  ultratag_s:
+    llm_model_path: null
+    embedding_model_path: null
+    llm_batch_size: 4
+    embedding_batch_size: 256
+    max_input_chars: 1200
+    max_neighbor_chars: 1000
+    max_neighbors: 5
+    max_new_tokens: 180
+
+runtime:
+  debug: true
+  need_graph: true

@@ -1,0 +1,24 @@
+algorithm: 'RTGNN'
+task: 'node_classification'
+backbone: 'gcn'
+
+method:
+  rtgnn_n_neg: 100         # 负采样倍数
+  rtgnn_tau: 0.05          # 边预测激活阈值
+  rtgnn_edge_hidden: 64    # 边预测器隐藏层维度
+  rtgnn_k: 100             # KNN 初筛的潜在邻居数量
+  rtgnn_alpha: 1.0         # 边预测重构损失权重
+  rtgnn_th: 0.95           # 伪标签联合置信度阈值
+  rtgnn_co_lambda: 0.1     # 一致性正则化权重
+  rtgnn_decay_w: 0.1       # 非 clean/self-reinforcement 节点的降权系数
+
+downstream:
+  lr: 0.001                # 论文实现给定 1e-3
+  weight_decay: 0.0005
+  hidden_dim: 128          # 双路对等网络的隐藏层维度
+  dropout: 0.5
+  epochs: 200
+
+runtime:
+  debug: true
+  need_graph: true

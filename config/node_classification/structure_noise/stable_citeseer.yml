@@ -1,0 +1,27 @@
+algorithm: 'STABLE'
+task: 'node_classification'
+backbone: 'gcn'
+
+method:
+  stable_lr_pre: 0.001          # DGI 预训练学习率
+  stable_weight_decay_pre: 0.0  # DGI 预训练权重衰减
+  stable_pretrain_epochs: 200   # 对比学习轮数
+  stable_pretrain_patience: 20  # 早停 patience
+  stable_n_embed: 512           # DGI embedding 维度
+  stable_jt: 0.03               # Jaccard 粗剪枝阈值
+  stable_cos: 0.1               # Cosine 精剪枝阈值
+  stable_recover_percent: 0.2   # augmentation 时随机恢复边的比例
+  stable_beta: 2.0              # augmentation 视图中的自环权重
+  stable_k: 7                   # OpenGSL 搜索空间: 1/3/5/7
+  stable_degree_threshold: 10   # 只给高度节点补邻居
+
+downstream:
+  lr: 0.01
+  weight_decay: 0.0005
+  hidden_dim: 64
+  dropout: 0.5
+  epochs: 200
+
+runtime:
+  debug: true
+  need_graph: true

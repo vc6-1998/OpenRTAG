@@ -1,0 +1,34 @@
+algorithm: 'GAugLLM'
+task: 'node_classification'
+backbone: 'gcn'
+
+method:
+  gaugllm_lr: 0.00006         # 参考论文 mix-of-prompt-expert learning rate
+  gaugllm_temp: 0.2           # Attention Temperature
+  gaugllm_n_experts: 4        # Expert 数量
+  gaugllm_context_dim: 64     # Context Prompt 维度
+  gaugllm_sample_ratio: 0.5   # Edge Modifier 采样率
+  gaugllm_add_ratio: 0.1      # 加边比例
+  gaugllm_del_ratio: 0.1      # 删边比例
+  epochs: 100                 # GAugLLM 本体训练轮数
+
+downstream:
+  lr: 0.01
+  weight_decay: 0.0005
+  hidden_dim: 64
+  dropout: 0.5
+  epochs: 100
+
+preprocess:
+  mode: cache_only
+  llm_model_path: null
+  embedding_model_path: null
+  llm_batch_size: 4
+  embedding_batch_size: 256
+  edge_batch_size: 16
+  k_candidates: 10
+  seed: 0
+
+runtime:
+  debug: true
+  need_graph: true

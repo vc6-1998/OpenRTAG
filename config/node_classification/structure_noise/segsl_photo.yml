@@ -1,0 +1,20 @@
+algorithm: 'SEGSL'
+task: 'node_classification'
+backbone: 'gcn'
+
+method:
+  segsl_iterations: 10        # 结构优化的迭代次数
+  segsl_K: 4                  # 编码树的高度
+  segsl_theta: 5.0            # 采样参数
+  epochs: 200                 # 每轮结构优化内部 GNN 的训练轮数
+
+downstream:
+  lr: 0.01
+  weight_decay: 0.0005
+  hidden_dim: 64
+  dropout: 0.5
+  epochs: 200
+
+runtime:
+  debug: true
+  need_graph: true

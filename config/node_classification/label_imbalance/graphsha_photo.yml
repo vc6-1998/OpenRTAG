@@ -1,0 +1,22 @@
+algorithm: 'GraphSHA'
+task: 'node_classification'
+backbone: 'gcn'
+
+method:
+  graphsha_warmup: 5          # warmup epoch
+  graphsha_tau: 2             # temperature for node hardness
+  graphsha_gdc: 'ppr'         # 'ppr' or 'hk'
+  graphsha_imb_ratio: 100     # 不平衡比例
+  graphsha_max: false         # 默认对齐到平均值 (mean)
+  graphsha_no_mask: false     # 是否屏蔽自身类别
+
+downstream:
+  lr: 0.01
+  weight_decay: 0.0005
+  hidden_dim: 64
+  dropout: 0.5
+  epochs: 200                 # 建议设为 100-200 左右
+
+runtime:
+  debug: true
+  need_graph: true

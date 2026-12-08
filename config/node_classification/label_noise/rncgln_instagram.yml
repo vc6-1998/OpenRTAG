@@ -1,0 +1,29 @@
+algorithm: 'RNCGLN'
+task: 'node_classification'
+backbone: 'transformer' # RNCGLN自带骨干网络，此处仅作占位符
+
+method:
+  rncgln_trans_dim: 128           # Transformer 隐藏层维度
+  rncgln_Trans_layer_num: 2       # Transformer 编码器层数
+  rncgln_n_heads: 8               # 多头注意力头数
+  rncgln_dropout_att: 0.4         # 注意力层的 Dropout
+  rncgln_random_aug_feature: 0.4  # 随机特征增强强度
+  rncgln_tau: 1.0                 # InfoNCE 温度系数
+  rncgln_order: 4                 # r-hop 图对比的跳数
+  rncgln_r1: 1.0                  # 图对比损失权重
+  rncgln_warmup_num: 100          # 前多少个 Epoch 不更新图和标签
+  rncgln_p_sel_onehot: 0.95       # 伪标签直接替换 One-hot 的阈值
+  rncgln_p_sel: 0.9               # 扩充训练集的置信度阈值
+  rncgln_p_gra_sel: 0.9           # 图结构边过滤比例
+  rncgln_is_gra_noise: false      # 是否开启图结构去噪更新
+
+downstream:
+  lr: 0.0005                      # 论文代码推荐 5e-4
+  weight_decay: 0.0005
+  hidden_dim: 64                  # 兼容字段；当前实现主干实际使用 trans_dim
+  dropout: 0.5
+  epochs: 500
+
+runtime:
+  debug: true
+  need_graph: true

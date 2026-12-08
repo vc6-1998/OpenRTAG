@@ -1,0 +1,54 @@
+# Batch Generation Configuration File
+# Specify datasets and parameter values to process
+
+# Scene and problems
+sparsity:
+  # - 'structure'
+  # - 'label'
+  # - 'text_label'
+
+noise:
+  - 'structure'
+  - 'label'
+  - 'text_label'
+
+imbalance:
+  # - 'structure'
+  # - 'label'
+  # - 'text'
+
+# List of datasets
+datasets:
+  # - 'cora'
+  # - 'citeseer'
+  # - 'pubmed'
+  # - 'instagram'
+  # - 'reddit'
+  # - 'wikics'
+  # - 'arxiv2023'
+  # - 'history'
+  # - 'photo'
+  - 'children'
+  # - 'amazonratings'
+
+# Node ratio parameters (proportion of nodes to modify)
+# These will also be used as edge_delete_ratio values for the paired pattern
+node_ratios:
+  - 0.2
+  - 0.4
+  - 0.8
+  - 1.0
+
+# Modification ratio parameters (degree of content modification)
+# These will also be used as edge_add_ratio values for the paired pattern
+modify_ratios:
+  - 0.2
+  - 0.4
+  - 0.8
+  - 1.0
+
+# Note: We follow the pattern that node_ratio = edge_delete_ratio and modify_ratio = edge_add_ratio
+
+# You can customize the generation process by modifying the parameters above
+# For example, you can reduce the items in the node_ratios and modify_ratios lists by commenting out them
+# to generate fewer parameter combinations

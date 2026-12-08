@@ -1,0 +1,29 @@
+algorithm: 'BaseModel'
+task: 'node_classification'
+backbone: 'gcn'
+
+downstream:
+  lr: 0.01
+  weight_decay: 0.0005
+  hidden_dim: 64
+  dropout: 0.5
+  epochs: 200
+
+preprocess:
+  mode: cache_only
+  ctd_mlm:
+    max_replacements_per_text: 2
+    top_k: 8
+    min_confidence: 0.16
+    max_length: 256
+    suspicious:
+      flag_digit: true
+      flag_underscore: true
+      flag_hyphen: true
+      flag_triple_repeat: true
+      max_token_length: 18
+      require_unk: true
+
+runtime:
+  debug: true
+  need_graph: true

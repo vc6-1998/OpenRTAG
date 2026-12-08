@@ -1,0 +1,17 @@
+algorithm: 'BaseModel'
+task: 'node_classification'
+backbone: 'gcn'
+
+downstream:
+  lr: 0.01
+  weight_decay: 0.0005
+  hidden_dim: 64
+  dropout: 0.5
+  epochs: 200
+
+preprocess:
+  mode: cache_only
+
+runtime:
+  debug: true
+  need_graph: true

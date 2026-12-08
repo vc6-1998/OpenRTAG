@@ -1,0 +1,24 @@
+algorithm: 'TOPOAUC'
+task: 'node_classification'
+backbone: 'gcn'
+
+method:
+  topoauc_pagerank_prob: 0.85
+  topoauc_weight_sub_dim: 64
+  topoauc_weight_inter_dim: 64
+  topoauc_weight_global_dim: 64
+  topoauc_beta: 0.5           # Weight for pairwise importance
+  topoauc_gamma: 1.0          # Margin parameter
+  topoauc_loss_type: 'ExpGAUC'# Options: ExpGAUC, HingeGAUC, SqGAUC
+  topoauc_per: 0.001          # Scaling factor for loss
+
+downstream:
+  lr: 0.01
+  weight_decay: 0.0005
+  hidden_dim: 64
+  dropout: 0.5
+  epochs: 200
+
+runtime:
+  debug: true
+  need_graph: true

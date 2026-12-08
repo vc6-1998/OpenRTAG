@@ -1,0 +1,30 @@
+algorithm: 'SUBLIME'
+task: 'node_classification'
+backbone: 'gcn'
+
+method:
+  epochs: 100            # GSL 训练轮数
+  lr_gcl: 0.001          # Contrastive Learning 学习率
+  dropout_adj: 0.5       # 邻接矩阵 Dropout
+  hidden_dim: 64         # GCL Encoder 隐藏层
+  emb_dim: 64            # GCL Embedding 维度
+  proj_dim: 64           # Projection Head 维度
+  tau: 0.999             # Bootstrapping update rate (动量)
+  c: 0                   # Update frequency (0 表示每轮都更)
+  k: 10                  # kNN 参数 (用于 FGP 初始化和 post-processing)
+  type_learner: 'att'    # Supported learners: 'att', 'fgp'
+  activation_learner: 'relu'
+  mask_rate_anchor: 0.0  # Anchor View 特征掩码率
+  mask_rate_learner: 0.5 # Learner View 特征掩码率
+  contrast_batch_size: 0 # 0 表示 Full Graph Contrastive，>0 为 Mini-batch
+
+downstream:
+  lr: 0.01
+  weight_decay: 0.0005
+  hidden_dim: 64
+  dropout: 0.5
+  epochs: 200
+
+runtime:
+  debug: true
+  need_graph: true

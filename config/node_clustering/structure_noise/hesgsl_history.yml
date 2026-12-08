@@ -1,0 +1,27 @@
+algorithm: 'HESGSL'
+task: 'node_classification'
+backbone: 'gcn'
+
+method:
+  hesgsl_lr_dae: 0.001        # DAE 的学习率
+  hesgsl_hid_dim_dae: 512     # DAE 隐藏层维度
+  hesgsl_dropout_adj: 0.5     # 邻接矩阵 Dropout
+  hesgsl_k: 10                # kNN 构图的 k 值
+  hesgsl_epochs_pre: 100      # 只做 DAE 的预训练轮数
+  hesgsl_epochs_hom: 0        # 从哪一阶段开始引入 HES
+  hesgsl_ratio: 0.2           # 特征掩码比率
+  hesgsl_num_hop: 5           # 伪标签传播跳数
+  hesgsl_alpha: 1.0           # DAE Loss 权重
+  hesgsl_beta: 1.0            # 论文固定项：beta=1.0（前100轮后启用）
+  epochs: 2000                # 论文固定项：最大训练轮数 E=2000
+
+downstream:
+  lr: 0.01
+  weight_decay: 0.0005
+  hidden_dim: 64
+  dropout: 0.5
+  epochs: 200
+
+runtime:
+  debug: true
+  need_graph: true

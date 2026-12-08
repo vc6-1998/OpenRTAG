@@ -1,0 +1,19 @@
+algorithm: 'CTD_MLM'
+task: 'node_classification'
+backbone: 'gcn'
+
+downstream:
+  lr: 0.01
+  weight_decay: 0.0005
+  hidden_dim: 64
+  dropout: 0.5
+  epochs: 200
+
+preprocess:
+  mode: cache_only
+  artifact_filename: ctd_mlm_x_cleaned.npy
+  prepare_hint: "python textprocess/methods/ctd_mlm_prep.py --data <data_name> --data_type <scenario> --node_ratio <node_ratio> --modify_ratio <modify_ratio> --mode prepare"
+
+runtime:
+  debug: true
+  need_graph: true

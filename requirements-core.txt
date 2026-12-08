@@ -1,0 +1,6 @@
+# Install PyTorch separately for your CPU or CUDA environment.
+networkx>=2.8
+numpy
+PyYAML
+scikit-learn
+scipy

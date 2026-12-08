@@ -1,0 +1,24 @@
+algorithm: 'LTE4G'
+task: 'node_classification'
+backbone: 'gcn'
+
+method:
+  lte4g_sep_degree: 5         # 度数阈值：大于5为Head Degree
+  lte4g_class_ratio: 0.5      # 类别划分比例：前50%的类为Head Class
+  lte4g_expert_ep: 200        # 专家模型训练轮数
+  lte4g_curriculum_ep: 200    # 课程学习(学生)训练轮数
+  lte4g_T: 2.0                # 蒸馏温度
+  lte4g_rec: false            # 是否使用结构重构(GraphSMOTE的decoder)，默认关
+  lte4g_gamma: 2.0            # Focal Loss gamma
+  lte4g_alpha: 0.25           # Focal Loss alpha
+
+downstream:
+  lr: 0.01
+  weight_decay: 0.0005
+  hidden_dim: 64
+  dropout: 0.5
+  epochs: 200                 # 预训练轮数
+
+runtime:
+  debug: true
+  need_graph: true
