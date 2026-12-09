@@ -1,19 +1,18 @@
 """
 Usage:
-python textprocess/generate_replacements.py [--config CONFIG_FILE] [--datasets DATASET1 DATASET2 ...]
+python -m textprocess.generate_replacements [--config CONFIG_FILE] [--datasets DATASET1 DATASET2 ...]
 
 Examples:
 1. Using a configuration file:
-   python textprocess/generate_replacements.py --config textprocess/replacements_config.yaml
+   python -m textprocess.generate_replacements --config textprocess/replacements_config.yaml --datasets cora
 
 2. Specifying datasets directly:
-   python textprocess/generate_replacements.py --datasets cora pubmed wikics
+   python -m textprocess.generate_replacements --datasets cora pubmed wikics
 
 Note: When both --config and --datasets are provided, the --datasets argument takes precedence.
 """
 
 import os
-import sys
 import re
 import signal
 import argparse
@@ -21,32 +20,16 @@ import time
 import datetime
 import ast
 import yaml
-from openai import OpenAI
-import schedule
-
-# Add the project root to the path to import the Logger
-sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+from dataprocess.replacements import load_replacements, save_replacements
 from logger import Logger
 from utils.credentials import require_api_key
-
-# Initialize logger
-log_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "log", "replacements_generation")
-os.makedirs(log_dir, exist_ok=True)
-log_file = os.path.join(log_dir, f"generate_replacements_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.log")
-logger = Logger(log_file)
+from utils.path import DEFAULT_DATA_ROOT, DEFAULT_LOG_ROOT, resolve_repo_path
 
 # Global variables
 should_stop = False
 
 # API settings (will be populated from config or defaults)
 api_settings = {}
-
-# Runtime settings (will be populated from config or defaults)
-runtime_settings = {
-    'enable_time_restriction': True,  # Default to enabled for backwards compatibility
-    'start_cutoff_time': "08:30",
-    'end_cutoff_time': "12:00"
-}
 
 def get_dataset_classes(dataset):
     """
@@ -65,11 +48,8 @@ def get_dataset_classes(dataset):
         "history": ['World', 'Americas', 'Asia', 'Military', 'Europe', 'Russia', 'Africa', 'Ancient Civilizations', 'Middle East', 'Historical Study & Educational Resources', 'Australia & Oceania', 'Arctic & Antarctica'],
         "photo": ['Film Photography', 'Video', 'Digital Cameras', 'Accessories', 'Binoculars & Scopes', 'Lenses', 'Bags & Cases', 'Lighting & Studio', 'Flashes', 'Tripods & Monopods', 'Underwater Photography', 'Video Surveillance'],
         "children": ['Literature & Fiction', 'Animals', 'Growing Up & Facts of Life', 'Fairy Tales Folk Tales & Myths', 'Activities Crafts & Games', 'Action & Adventure', 'Geography & Cultures', 'Education & Reference', 'Arts Music & Photography', 'Holidays & Celebrations', 'Science Nature & How It Works', 'Biographies'],
-        "amazonratings": ['5 score', '4.5 score', '4 score', '3.5 score', '0-3 score'],
         "instagram": ['Commercial User', 'Normal User'],
-        "reddit": ['Popular User', 'Unpopular User'],
         "wikics": ['Computational Linguistics', 'Databases', 'Operating Systems', 'Computer Architecture', 'Computer Security', 'Internet Protocols', 'Computer File Systems', 'DistributComputing Architecture', 'Web Technology', 'Programming Language Topics'],
-        "arxiv2023": ['该数据集缺少类别信息，需要你根据自己的知识进行补充']
     }
     
     # Return the classes for the dataset if available, otherwise return empty string
@@ -93,42 +73,6 @@ def setup_signal_handlers():
     """
     signal.signal(signal.SIGINT, signal_handler)
     signal.signal(signal.SIGTERM, signal_handler)
-
-def check_time():
-    """
-    Check if current time is between the configured cutoff times, if so trigger termination
-    This ensures the program stops during the specified time window if time restriction is enabled
-    """
-    global should_stop
-    
-    # If time restriction is disabled, don't check time
-    if not runtime_settings.get('enable_time_restriction', True):
-        return
-    
-    current_time = datetime.datetime.now().time()
-    
-    # Parse cutoff times from settings
-    start_time_str = runtime_settings.get('start_cutoff_time', '08:30')
-    end_time_str = runtime_settings.get('end_cutoff_time', '12:00')
-    
-    start_hour, start_minute = map(int, start_time_str.split(':'))
-    end_hour, end_minute = map(int, end_time_str.split(':'))
-    
-    # Define cut-off time range
-    start_cutoff = datetime.time(start_hour, start_minute)
-    end_cutoff = datetime.time(end_hour, end_minute)
-    
-    # Check if current time is within the cutoff range
-    if start_cutoff <= current_time <= end_cutoff:
-        logger.info(f"Current time ({current_time.strftime('%H:%M:%S')}) is between {start_time_str} and {end_time_str}, stopping the program...")
-        should_stop = True
-
-def schedule_termination_check():
-    """
-    Schedule regular checks for termination time
-    More frequent checks (every 30 seconds) for better responsiveness
-    """
-    schedule.every(30).seconds.do(check_time)
 
 def read_split_text(file_path):
     """
@@ -190,14 +134,12 @@ def extract_replacements(api_response):
                 try:
                     # Try to parse the dictionary
                     replacements_dict = ast.literal_eval(dict_str)
-                    logger.info(f"Successfully extracted dictionary with {len(replacements_dict)} items")
-                    
-                    # Verify that the dictionary is not empty
-                    if not replacements_dict:
-                        logger.warning("Extracted dictionary is empty")
-                        return {}
-                        
-                    return replacements_dict
+                    if isinstance(replacements_dict, dict) and all(
+                        isinstance(key, str) and isinstance(value, str)
+                        for key, value in replacements_dict.items()
+                    ):
+                        logger.info(f"Successfully extracted dictionary with {len(replacements_dict)} items")
+                        return replacements_dict
                 except (SyntaxError, ValueError) as e:
                     logger.error(f"Failed to parse dictionary: {e}")
                     # Continue to next pattern
@@ -234,27 +176,16 @@ def update_replacements_file(dataset, replacements):
         dataset: Name of the dataset
         replacements: Dictionary of replacements to add
     """
-    file_path = f"datasets/{dataset}/raw/specific_replacements.py"
+    file_path = DEFAULT_DATA_ROOT / dataset / "raw" / "specific_replacements.py"
     
     existing_replacements = {}
     
-    # Check if file exists and read existing replacements
-    if os.path.exists(file_path):
+    if file_path.is_file():
         try:
-            with open(file_path, 'r', encoding='utf-8') as f:
-                content = f.read()
-                
-            # Extract existing replacements
-            pattern = r'domain_specific_replacements\s*=\s*{.*?}'
-            match = re.search(pattern, content, re.DOTALL)
-            
-            if match:
-                dict_str = match.group(0)
-                dict_part = re.search(r'{.*?}', dict_str, re.DOTALL)
-                if dict_part:
-                    existing_replacements = ast.literal_eval(dict_part.group(0))
-        except Exception as e:
+            existing_replacements = load_replacements(file_path)
+        except (OSError, SyntaxError, ValueError) as e:
             logger.error(f"Error reading existing replacements for {dataset}: {e}")
+            return
     
     # Merge existing and new replacements, ensuring no duplicates
     for key, value in replacements.items():
@@ -263,12 +194,8 @@ def update_replacements_file(dataset, replacements):
     
     # Write the updated replacements
     try:
-        os.makedirs(os.path.dirname(file_path), exist_ok=True)
-        with open(file_path, 'w', encoding='utf-8') as f:
-            f.write("domain_specific_replacements = {\n")
-            for key, value in existing_replacements.items():
-                f.write(f'    "{key}": "{value}",\n')
-            f.write("}\n")
+        file_path.parent.mkdir(parents=True, exist_ok=True)
+        save_replacements(file_path, existing_replacements)
         
         logger.info(f"Updated replacements file for {dataset} with {len(replacements)} new entries")
     except Exception as e:
@@ -286,12 +213,8 @@ def call_api(dataset, text_content, max_retries=3):
     Returns:
         dict: Generated replacements
     """
-    # Check time before API call to avoid costly calls after cutoff
-    check_time()
-    if should_stop:
-        logger.info("Time limit reached before API call, skipping...")
-        return {}
-    
+    from openai import OpenAI
+
     # Get dataset classes
     dataset_classes = get_dataset_classes(dataset)
     
@@ -439,7 +362,7 @@ domain_specific_replacements = {{
     current_prompt = prompt
     attempts = 0
     
-    while attempts < max_retries:
+    while attempts < max_retries and not should_stop:
         attempts += 1
         try:
             # Initialize the OpenAI client
@@ -466,15 +389,8 @@ domain_specific_replacements = {{
             elapsed_time = time.time() - start_time
             logger.info(f"API call completed in {elapsed_time:.2f} seconds")
             
-            # Check time after API call to prevent further processing if needed
-            check_time()
-            if should_stop:
-                logger.info("Time limit reached after API call, saving results and stopping...")
-                # Still extract and return the replacements we got from this call
-            
             # Extract and return replacements
             api_response = response.choices[0].message.content
-            logger.info(f"API response: {api_response[:600]}...")  # Log first 600 chars
             
             replacements = extract_replacements(api_response)
             
@@ -538,7 +454,7 @@ def process_dataset(dataset_entry, max_retries=3):
                (f" (files {file_range[0]} to {file_range[1]})" if file_range else ""))
     
     # Check if the dataset directory exists
-    dataset_dir = f"datasets/{dataset}/raw/split_text"
+    dataset_dir = DEFAULT_DATA_ROOT / dataset / "raw" / "split_text"
     if not os.path.exists(dataset_dir):
         logger.error(f"Dataset directory {dataset_dir} does not exist")
         return
@@ -585,133 +501,68 @@ def process_dataset(dataset_entry, max_retries=3):
         if replacements:
             update_replacements_file(dataset, replacements)
         
-        # Run the scheduled tasks
-        schedule.run_pending()
-
 def load_config(config_file):
-    """
-    Load configuration from YAML file
-    
-    Args:
-        config_file: Path to the YAML configuration file
-        
-    Returns:
-        list: List of dataset entries (which may include range specifications)
-    """
-    global api_settings, runtime_settings
-    
-    # Set default API configuration
-    default_api_settings = {
+    global api_settings
+    api_settings = {
         'key': "",
         'base_url': "https://api.deepseek.com",
         'model': "deepseek-reasoner"
     }
-    
-    # Initialize API settings with default values
-    api_settings = default_api_settings.copy()
-    
-    # If configuration file is provided, load settings from it
-    if config_file:
-        try:
-            with open(config_file, 'r') as f:
-                config = yaml.safe_load(f)
-            
-            logger.info(f"Loaded configuration from {config_file}")
-            
-            # Update API settings if provided
-            if 'api' in config:
-                api_settings.update(config['api'])
-            
-            # Update runtime settings if provided
-            if 'runtime' in config:
-                runtime_settings.update(config['runtime'])
-                logger.info(f"Time restriction: {'Enabled' if runtime_settings.get('enable_time_restriction') else 'Disabled'}")
-                if runtime_settings.get('enable_time_restriction'):
-                    logger.info(f"Time restriction window: {runtime_settings.get('start_cutoff_time')} - {runtime_settings.get('end_cutoff_time')}")
-            
-            logger.info(f"Using API model: {api_settings.get('model')}")
-            
-            # Return the datasets list if available, including any range specifications
-            if 'datasets' in config and config['datasets']:
-                return config['datasets']
-            else:
-                logger.warning("No datasets specified in config file")
-                return []
-        
-        except Exception as e:
-            logger.error(f"Error loading config file {config_file}: {e}")
-            # Continue with default values
-            return []
-    else:
-        logger.info("No configuration file provided, using default API settings")
-        logger.info(f"Time restriction: {'Enabled' if runtime_settings.get('enable_time_restriction') else 'Disabled'}")
+    if not config_file:
         return []
+
+    with resolve_repo_path(config_file).open(encoding="utf-8") as stream:
+        config = yaml.safe_load(stream)
+    if config is None:
+        return []
+    if not isinstance(config, dict):
+        raise ValueError("Expected a YAML mapping for replacement settings")
+    overrides = config.get("api", {})
+    if not isinstance(overrides, dict):
+        raise ValueError("Expected a mapping for the api settings")
+    api_settings.update(overrides)
+    datasets = config.get("datasets", [])
+    if not isinstance(datasets, list) or not all(isinstance(item, str) for item in datasets):
+        raise ValueError("Expected a list of dataset IDs")
+    return datasets
 
 def main():
     """
     Main function
     """
-    # Set up argument parser
+    global logger
     parser = argparse.ArgumentParser(description="Generate replacements for TAG datasets")
     parser.add_argument("--datasets", nargs="+", help="List of datasets to process")
     parser.add_argument("--config", type=str, help="Path to configuration file")
     parser.add_argument("--max-retries", type=int, default=3, help="Maximum number of retries if API extraction fails")
     args = parser.parse_args()
     
-    datasets = []
-    
-    # Load datasets from config file if provided
-    if args.config:
-        datasets = load_config(args.config)
-    
-    # Command line datasets take precedence
-    if args.datasets:
-        datasets = args.datasets
-    
-    # Check if we have datasets to process
+    try:
+        configured_datasets = load_config(args.config)
+    except yaml.YAMLError:
+        parser.error("Invalid replacement settings YAML")
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
+    datasets = args.datasets or configured_datasets
     if not datasets:
-        logger.error("No datasets specified. Please provide datasets via --datasets or --config arguments.")
-        sys.exit(1)
+        parser.error("Provide datasets via --datasets or --config")
+    if args.max_retries < 1:
+        parser.error("--max-retries must be at least 1")
+    stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+    logger = Logger(str(DEFAULT_LOG_ROOT / "replacements_generation" / f"generate_replacements_{stamp}.log"))
+    logger.info(f"Using API model: {api_settings['model']}")
     
     # Setup signal handlers
     setup_signal_handlers()
-    
-    # Schedule termination check
-    schedule_termination_check()
     
     # Log the datasets we'll be processing (extract just the names for the log message)
     dataset_names = [parse_dataset_entry(d)[0] for d in datasets]
     logger.info(f"Starting replacements generation for datasets: {', '.join(dataset_names)}")
     logger.info(f"Maximum retry attempts: {args.max_retries}")
     
-    # Get the start date for reference
-    start_date = datetime.datetime.now().date()
-    logger.info(f"Start date: {start_date}")
-    
-    # Process each dataset
     for dataset_entry in datasets:
-        # Check if we've crossed to a new day during the cutoff window
-        if runtime_settings.get('enable_time_restriction'):
-            current_date = datetime.datetime.now().date()
-            if current_date > start_date:
-                current_time = datetime.datetime.now().time()
-                
-                # Parse cutoff times
-                start_time_str = runtime_settings.get('start_cutoff_time', '08:30')
-                end_time_str = runtime_settings.get('end_cutoff_time', '12:00')
-                
-                start_hour, start_minute = map(int, start_time_str.split(':'))
-                end_hour, end_minute = map(int, end_time_str.split(':'))
-                
-                start_cutoff = datetime.time(start_hour, start_minute)
-                end_cutoff = datetime.time(end_hour, end_minute)
-                
-                if start_cutoff <= current_time <= end_cutoff:
-                    logger.info(f"It's between {start_time_str} and {end_time_str} on a new day, stopping...")
-                    break
-            
         if should_stop:
-            logger.info("Stopping due to signal or time limit")
+            logger.info("Stopping after interruption")
             break
         
         process_dataset(dataset_entry, max_retries=args.max_retries)
@@ -719,4 +570,4 @@ def main():
     logger.info("Replacements generation completed")
 
 if __name__ == "__main__":
-    main() 
+    main()

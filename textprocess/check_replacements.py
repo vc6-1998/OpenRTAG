@@ -1,28 +1,12 @@
-"""
-Check and fix replacement dictionaries
+"""Check and update selected dictionaries with python -m textprocess.check_replacements."""
 
-Usage:
-python textprocess/check_replacements.py [--datasets DATASET1 DATASET2 ...]
-
-If no dataset is specified, it will check dictionaries for all 11 datasets
-"""
-
-import os
-import sys
 import re
-import ast
 import argparse
 import unicodedata
 
-# Add project root to path
-sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 from logger import Logger
-
-# Initialize logger
-log_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "log", "replacements_check")
-os.makedirs(log_dir, exist_ok=True)
-log_file = os.path.join(log_dir, "check_replacements.log")
-logger = Logger(log_file)
+from dataprocess.replacements import load_replacements, save_replacements
+from utils.path import DEFAULT_DATA_ROOT, DEFAULT_LOG_ROOT
 
 # Common grammar words set
 GRAMMAR_WORDS = {
@@ -145,27 +129,13 @@ def read_replacements_file(file_path):
     Returns:
         dict: Replacements dictionary, or empty dict if file doesn't exist or reading fails
     """
-    if not os.path.exists(file_path):
+    if not file_path.is_file():
         logger.warning(f"File {file_path} does not exist")
         return {}
     
     try:
-        with open(file_path, 'r', encoding='utf-8') as f:
-            content = f.read()
-        
-        # Extract dictionary
-        match = re.search(r'domain_specific_replacements\s*=\s*{(.*?)}', content, re.DOTALL)
-        if match:
-            dict_str = '{' + match.group(1) + '}'
-            # Fix trailing commas
-            dict_str = re.sub(r',\s*}', '}', dict_str)
-            
-            return ast.literal_eval(dict_str)
-        else:
-            logger.error(f"Valid replacements dictionary not found in file {file_path}")
-            return {}
-    
-    except Exception as e:
+        return load_replacements(file_path)
+    except (OSError, SyntaxError, ValueError) as e:
         logger.error(f"Error reading file {file_path}: {e}")
         return {}
 
@@ -178,11 +148,7 @@ def write_replacements_file(file_path, replacements):
         replacements: Replacements dictionary
     """
     try:
-        with open(file_path, 'w', encoding='utf-8') as f:
-            f.write("domain_specific_replacements = {\n")
-            for key, value in replacements.items():
-                f.write(f'    "{key}": "{value}",\n')
-            f.write("}\n")
+        save_replacements(file_path, replacements)
         
         logger.info(f"Updated file {file_path}")
     except Exception as e:
@@ -198,7 +164,7 @@ def check_and_fix_replacements(dataset):
     Returns:
         tuple: (original count, new count, duplicates removed, grammar words removed, mixed language removed)
     """
-    file_path = f"datasets/{dataset}/raw/specific_replacements.py"
+    file_path = DEFAULT_DATA_ROOT / dataset / "raw" / "specific_replacements.py"
     
     # Read replacements dictionary
     replacements = read_replacements_file(file_path)
@@ -255,15 +221,12 @@ def main():
     """
     Main function
     """
-    parser = argparse.ArgumentParser(description="Check and fix replacement dictionaries")
-    parser.add_argument("--datasets", nargs="+", help="List of datasets to process")
+    global logger
+    parser = argparse.ArgumentParser(description="Check and update selected replacement dictionaries in place")
+    parser.add_argument("--datasets", nargs="+", required=True, help="Dataset IDs to process")
     args = parser.parse_args()
-    
-    # Datasets to process
-    datasets = args.datasets if args.datasets else [
-        "cora", "citeseer", "pubmed", "instagram", "reddit", "wikics", 
-        "arxiv2023", "history", "photo", "children", "amazonratings"
-    ]
+    logger = Logger(str(DEFAULT_LOG_ROOT / "replacements_check" / "check_replacements.log"))
+    datasets = args.datasets
     
     total_stats = {
         "original_count": 0,
@@ -279,7 +242,7 @@ def main():
         logger.info(f"Processing dataset: {dataset}")
         
         # Check if directory exists
-        if not os.path.exists(f"datasets/{dataset}/raw"):
+        if not (DEFAULT_DATA_ROOT / dataset / "raw").is_dir():
             logger.warning(f"Dataset {dataset} directory does not exist, skipping")
             continue
         
@@ -308,4 +271,4 @@ def main():
     print(f"Total problematic entries removed: {total_stats['original_count'] - total_stats['new_count']}")
 
 if __name__ == "__main__":
-    main() 
+    main()

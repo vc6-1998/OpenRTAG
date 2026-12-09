@@ -116,9 +116,9 @@ Use `--baseline base` for the unrepaired reference and select its backbone with 
 
 | Scenario | `--baseline` |
 | --- | --- |
-| [Text sparsity](config/node_classification/text_sparsity) | `bert`, `ngram`, `poda`, `ultratag_s` |
-| [Text noise](config/node_classification/text_noise) | `bert`, `ctd_mlm`, `regex` |
-| [Text imbalance](config/node_classification/text_imbalance) | `bert`, `ngram`, `poda`, `ultratag_s` |
+| [Text sparsity](config/node_classification/text_sparsity) | `bert_complete`, `ngram_complete`, `poda`, `ultratag_s` |
+| [Text noise](config/node_classification/text_noise) | `bert_denoise`, `ctd_mlm`, `regex_denoise` |
+| [Text imbalance](config/node_classification/text_imbalance) | `bert_complete`, `ngram_complete`, `poda`, `ultratag_s` |
 | [Structure sparsity](config/node_classification/structure_sparsity), [structure noise](config/node_classification/structure_noise) | `gaugllm`, `graphedit`, `hesgsl`, `langgsl`, `llm4rgnn`, `segsl`, `stable`, `sublime` |
 | [Structure imbalance](config/node_classification/structure_imbalance) | `graphpatcher`, `lte4g`, `tailgnn`, `tam`, `topoauc` |
 | [Label sparsity](config/node_classification/label_sparsity) | `grafn`, `graphhop`, `pignn`, `rtgnn` |

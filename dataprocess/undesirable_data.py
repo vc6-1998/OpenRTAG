@@ -8,6 +8,7 @@ import networkx as nx
 from scipy.sparse import csr_matrix
 from sklearn.feature_extraction.text import TfidfVectorizer
 
+from dataprocess.replacements import load_replacements
 from utils.path import atomic_output
 
 # Resolve shared resource directories (project root sibling folders).
@@ -226,18 +227,7 @@ class BaseUndesirableData:
                 self.logger.warning(f"Specific replacements file not found: {replacements_path}")
                 return {}
 
-            local_vars = {}
-            with open(replacements_path, 'r', encoding='utf-8') as f:
-                code = f.read()
-            exec(code, {}, local_vars)
-
-            # check if there is a specific replacement dictionary for the dataset
-            domain_var_name = "domain_specific_replacements"
-            if domain_var_name in local_vars:
-                return local_vars[domain_var_name]
-            else:
-                self.logger.warning(f"Variable {domain_var_name} not found in specific replacements file")
-                return {}
+            return load_replacements(replacements_path)
         except Exception as e:
             self.logger.warning(f"Could not load specific replacements: {e}")
             return {}

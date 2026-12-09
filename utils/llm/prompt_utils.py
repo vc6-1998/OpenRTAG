@@ -6,8 +6,8 @@ def get_prompt_template(dataset_name, prompt_type='edge'):
     if prompt_type == 'edge':
         if dataset_name == 'cora':
             template_l = "Here are two papers about machine learning. Based on the title and abstract of the two paper nodes, " \
-            "Do they belong to the same category among \{Case Based\}, \{Genetic algorithm\}, \{Neural networks\}, " \
-            "{Probability method\}, \{Reinforcement learning\}, \{Rule learning\}, \{Theory\}. If the answer is \"True\", answer \"True\", and the category " \
+            "Do they belong to the same category among \\{Case Based\\}, \\{Genetic algorithm\\}, \\{Neural networks\\}, " \
+            "{Probability method\\}, \\{Reinforcement learning\\}, \\{Rule learning\\}, \\{Theory\\}. If the answer is \"True\", answer \"True\", and the category " \
             "otherwise answer \"False\". \n"
             template_r = "Only output true or false and category; no need to output anything else."
         elif dataset_name == 'citeseer':
@@ -41,7 +41,7 @@ def get_prompt_template(dataset_name, prompt_type='edge'):
         elif dataset_name == 'cora':
             template_l = "It is an paper about deep learning. The title and abstract of the paper are: \n\n"
             template_r = "\n\nQuestion: Based on the title and abstract about the paper, the category of the paper is \"___\" \
-            (The answer lies among \{Cased Base\}, \{Genetic_Algorithms\}, \{Neural_Networks\}, \{Probabilistic_Methods\}, \{Reinforcement_Learning\}, \{Rule learning\}, \{Theory\}) \
+            (The answer lies among \\{Cased Base\\}, \\{Genetic_Algorithms\\}, \\{Neural_Networks\\}, \\{Probabilistic_Methods\\}, \\{Reinforcement_Learning\\}, \\{Rule learning\\}, \\{Theory\\}) \
             \nAnswer: \"___\""
         elif dataset_name == 'citeseer':
             template_l = "###Question description: Here is an paper which belongs to one of the following categories: " \

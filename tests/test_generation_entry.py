@@ -9,10 +9,24 @@ from unittest.mock import Mock, patch
 import numpy as np
 
 from data_generation import GEN_TYPES, normalize_gen_types
+from dataprocess.replacements import load_replacements, save_replacements
 from dataprocess.undesirable_data import BaseUndesirableData, UndesirableDataGenerator
 
 
 class GenerationEntryTest(unittest.TestCase):
+    def test_replacements_are_loaded_as_data_and_quotes_round_trip(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / "specific_replacements.py"
+            replacements = {'a "quoted" term': "words with 'quotes'\nand a line break"}
+            save_replacements(path, replacements)
+            contents = path.read_text(encoding="utf-8")
+            path.write_text(contents + "an_unrelated_name\n", encoding="utf-8")
+            self.assertEqual(load_replacements(path), replacements)
+
+            path.write_text("domain_specific_replacements = {'term': 1}\n", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                load_replacements(path)
+
     def test_dependency_imports_are_deferred(self):
         source = (
             "import sys; import data_generation; "

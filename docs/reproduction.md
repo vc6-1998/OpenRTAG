@@ -61,6 +61,8 @@ python main.py --data_name cora --data_root datasets --data_type structure_noise
 
 The generation command logs the seed, ratios, and selected scenarios under `log/problem_data/<dataset>/` by default. The output filenames encode the ratios. Use a separate data root for a different generation seed if both versions must be retained.
 
+To inspect the generated graph before training, run `python scenario_validity_stats.py --data_name cora --scenarios structure_noise --node_ratio 0.4 --edge_ratio 0.4 --modify_ratio 0.8 --seed 2025`. It writes input diagnostics to `log/scenario_validity/`.
+
 For text scenarios, run the embedding builder again with `--skip_base` after generating the modified text. For example, `x_text_0.42_0.85.npy` is encoded as `x_0.42_0.85.npy`. The loader keeps both ratios in the filename. Use a fresh artifact directory when comparing variants. The embedding builder skips arrays already on disk unless explicitly told to overwrite them.
 
 ### Composite scenarios
