@@ -4,7 +4,17 @@
 
 OpenRTAG is a robustness benchmark for text-attributed graph learning. Its **3 × 3 taxonomy** crosses text, structure, and labels with sparsity, noise, and imbalance to define nine degradation scenarios. The paper studies nine text-attributed graph datasets, with node classification as the main task and additional experiments on node clustering and link prediction.
 
-[Paper](https://arxiv.org/abs/2607.19108) · [Technical supplement](docs/technical-supplement.md) · [Quick start](#quick-start) · [Datasets](#datasets) · [Degradation scenarios](#degradation-scenarios) · [Experiment settings](#experiment-settings) · [Experiments and methods](#benchmark-experiments) · [Citation](#citation)
+[Paper](https://arxiv.org/abs/2607.19108) · [Technical supplement](docs/technical-supplement.md) · [Framework](#benchmark-workflow) · [Quick start](#quick-start) · [Datasets](#datasets) · [Degradation scenarios](#degradation-scenarios) · [Experiment settings](#experiment-settings) · [Experiments and methods](#benchmark-experiments) · [Citation](#citation)
+
+## Benchmark workflow
+
+![OpenRTAG framework showing dataset inputs, the nine degradation scenarios, backbone evaluation, and scenario-matched repair.](docs/figures/openrtag-framework.png)
+
+1. **A · Prepare the inputs.** A clean text-attributed graph provides node text, edges, and class labels. The task split determines how it is evaluated. [Datasets](#datasets)
+2. **B · Construct a degradation.** Choose one of nine scenarios and set its ratio, strength, and seed. The constructor produces the degraded input and records diagnostics. [Scenario construction](docs/reproduction.md#scenario-construction)
+3. **C · Measure robustness (Q1).** Compare clean and degraded inputs across backbone families. The robustness drop is the clean score minus the degraded score. [Q1 GCN results](docs/technical-supplement.md#q1-gcn-accuracy-under-label-imbalance)
+4. **D · Evaluate repair (Q2–Q5).** Q2–Q4 test text, structure, and label repair with GCN as the shared backbone. Repair gain compares the repaired input with its unrepaired counterpart. Q5 examines downstream tasks and two-factor degradations. [Benchmark experiments](#benchmark-experiments)
+5. **E · Read the evidence.** Inspect input diagnostics, robustness drops, and repair gains alongside runtime and stability. [Reading results](docs/reproduction.md#reading-results) · [Supplementary downstream tables](docs/downstream-results.md)
 
 ## Quick start
 
@@ -64,8 +74,6 @@ The output directory contains a text log and a metrics JSON for each run, plus t
 The counts describe the benchmark graphs. See the [dataset guide](docs/datasets.md) for edge counts and import examples, and the [input file layout](docs/reproduction.md#dataset-layout) to use a dataset you have already downloaded.
 
 ## Degradation scenarios
-
-![OpenRTAG framework showing dataset inputs, the nine degradation scenarios, backbone evaluation, and scenario-matched repair.](docs/figures/openrtag-framework.png)
 
 OpenRTAG starts with a clean graph containing node text, edges, and class labels. Scenario constructors modify one part of that input at a controlled severity. Comparing clean, degraded, and repaired inputs makes it possible to measure both the effect of the degradation and the gain from a matched repair.
 
