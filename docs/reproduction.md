@@ -4,7 +4,7 @@ Run the commands from the OpenRTAG repository root after [installing the benchma
 
 ## Dataset layout
 
-See the [dataset sources](datasets.md) for the nine benchmark datasets, their CLI identifiers, and instructions to import public Cora and Wiki-CS. The configuration directories specify the runs for each task.
+See the [dataset table](../README.md#datasets) for sources and CLI identifiers and the [dataset guide](datasets.md) for public import examples.
 
 Provide a self-contained copy of each dataset in the following layout. `--data_root` defaults to `datasets/` relative to the repository. An absolute path also works. Keep node ordering consistent across labels, text, embeddings, and edge endpoints.
 
@@ -53,7 +53,7 @@ The generation command logs the seed, ratios, and selected scenarios under `log/
 
 To inspect the generated graph before training, run `python scenario_validity_stats.py --data_name cora --scenarios structure_noise --node_ratio 0.4 --edge_ratio 0.4 --modify_ratio 0.8 --seed 2025`. It writes input diagnostics to `log/scenario_validity/`.
 
-For text scenarios, run the embedding builder again with `--skip_base` after generating the modified text. For example, `x_text_0.42_0.85.npy` is encoded as `x_0.42_0.85.npy`. The loader keeps both ratios in the filename. Use a fresh artifact directory when comparing variants. The embedding builder skips arrays already on disk unless explicitly told to overwrite them.
+For text scenarios, run the embedding builder again with `--skip_base` after generating the modified text. With `--node_ratio 0.4 --modify_ratio 0.8`, it encodes `x_text_0.4_0.8.npy` as `x_0.4_0.8.npy`. The builder skips existing embeddings unless you pass `--overwrite`. Use separate data roots to retain multiple versions generated with the same ratios.
 
 ### Composite scenarios
 

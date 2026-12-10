@@ -1,10 +1,10 @@
 # OpenRTAG
 
-**OpenRTAG: A Comprehensive Benchmark for Robust Text-Attributed Graph Learning under Data Quality Degradation** (AAAI 2027)
+**OpenRTAG: A Comprehensive Benchmark for Robust Text-Attributed Graph Learning Under Data Quality Degradation** (AAAI 2027)
 
 OpenRTAG is a robustness benchmark for text-attributed graph learning. Its **3 × 3 taxonomy** crosses text, structure, and labels with sparsity, noise, and imbalance to define nine degradation scenarios. The paper studies nine text-attributed graph datasets, with node classification as the main task and additional experiments on node clustering and link prediction.
 
-[Paper](https://arxiv.org/abs/2607.19108) · [Technical Supplement](docs/technical-supplement.md) · [Supplementary Results](docs/downstream-results.md)
+[Paper](https://arxiv.org/abs/2607.19108) · [Technical Supplement](docs/technical-supplement.md) · [Reproduction Guide](docs/reproduction.md) · [Supplementary Results](docs/downstream-results.md)
 
 [Framework](#benchmark-workflow) · [Quick start](#quick-start) · [Datasets](#datasets) · [Degradation scenarios](#degradation-scenarios) · [Experiment settings](#experiment-settings) · [Experiments and methods](#benchmark-experiments) · [Citation](#citation)
 
@@ -52,26 +52,34 @@ Run a clean GCN baseline, generate structure noise, then use the same model and 
 
 ```sh
 python main.py --data_name cora --data_type normal --task node_classification --baseline base --backbone gcn --device cpu --seed 2025 --iter_time 1 --log_dir log/cora_demo
-python data_generation.py --data_name cora --gen_types structure_noise --seed 2025 --edge_ratio 0.4
+python data_generation.py --data_name cora --gen_types structure_noise --seed 2025 --edge_ratio 0.4 --log_dir log/cora_demo
 python main.py --data_name cora --data_type structure_noise --edge_ratio 0.4 --task node_classification --baseline base --backbone gcn --device cpu --seed 2025 --iter_time 1 --log_dir log/cora_demo
 python parse_metrics.py --log_dir log/cora_demo --output log/cora_demo/metrics.csv
 ```
 
-The output directory contains a text log and a metrics JSON for each run, plus the exported CSV with one row per training seed. Use the same input version, split, and perturbation parameters when [comparing runs](docs/reproduction.md#run-logs-and-csv-export).
+Find the training logs, metrics JSON files, and exported CSV in `log/cora_demo/`. The scenario-generation log is under `log/cora_demo/problem_data/cora/`. See the [log and CSV guide](docs/reproduction.md#run-logs-and-csv-export) for the recorded fields.
 
 ## Datasets
 
-Download the source files from Hugging Face.
+Counts describe the clean benchmark graphs. The edge column counts entries after symmetrization and removal of duplicate entries.
 
-- **Citation graphs** · [Cora](https://huggingface.co/datasets/Graph-COM/Text-Attributed-Graphs/tree/c9fc08d286d11f164ea8cb61ded3179d23037f05/cora) · [CiteSeer](https://huggingface.co/datasets/Graph-COM/Text-Attributed-Graphs/tree/c9fc08d286d11f164ea8cb61ded3179d23037f05/citeseer) · [PubMed](https://huggingface.co/datasets/Graph-COM/Text-Attributed-Graphs/tree/c9fc08d286d11f164ea8cb61ded3179d23037f05/pubmed) · [Arxiv](https://huggingface.co/datasets/Heinz217/GraspLLM-Datasets/tree/1bfe06949c18a9f76982a029dc2fc1e9f91a7978/ogbn-arxiv)
-- **Wikipedia and social graphs** · [Wiki-CS](https://huggingface.co/datasets/Graph-COM/Text-Attributed-Graphs/tree/c9fc08d286d11f164ea8cb61ded3179d23037f05/wikics) · [Instagram](https://huggingface.co/datasets/Allen-UQ/CNY-data/blob/99f2dc0b46da19f76a3830fa264105e533c33f70/raw_datasets/instagram.pt)
-- **Product graphs** · [Children](https://huggingface.co/datasets/Sherirto/CSTAG/tree/7e59eaee59c806a0a1119f6c432437e85cf53d0b/Children) · [History](https://huggingface.co/datasets/Sherirto/CSTAG/tree/7e59eaee59c806a0a1119f6c432437e85cf53d0b/History) · [Photo](https://huggingface.co/datasets/Sherirto/CSTAG/tree/7e59eaee59c806a0a1119f6c432437e85cf53d0b/Photo)
+| Dataset | CLI ID | Nodes | Edge entries | Classes | Node text | Graph relation | Hugging Face |
+| --- | --- | ---: | ---: | ---: | --- | --- | --- |
+| Cora | `cora` | 2,708 | 10,556 | 7 | Paper text | Citation links | [Files](https://huggingface.co/datasets/Graph-COM/Text-Attributed-Graphs/tree/c9fc08d286d11f164ea8cb61ded3179d23037f05/cora) |
+| CiteSeer | `citeseer` | 3,186 | 8,450 | 6 | Paper text | Citation links | [Files](https://huggingface.co/datasets/Graph-COM/Text-Attributed-Graphs/tree/c9fc08d286d11f164ea8cb61ded3179d23037f05/citeseer) |
+| Instagram | `instagram` | 11,339 | 144,010 | 2 | User profile text | Social links | [Files](https://huggingface.co/datasets/Allen-UQ/CNY-data/blob/99f2dc0b46da19f76a3830fa264105e533c33f70/raw_datasets/instagram.pt) |
+| Wiki-CS | `wikics` | 11,701 | 431,726 | 10 | Wikipedia article text | Hyperlinks | [Files](https://huggingface.co/datasets/Graph-COM/Text-Attributed-Graphs/tree/c9fc08d286d11f164ea8cb61ded3179d23037f05/wikics) |
+| PubMed | `pubmed` | 19,717 | 88,648 | 3 | Titles and abstracts | Citation links | [Files](https://huggingface.co/datasets/Graph-COM/Text-Attributed-Graphs/tree/c9fc08d286d11f164ea8cb61ded3179d23037f05/pubmed) |
+| Children | `children` | 23,327 | 240,604 | 12 | Product text | Product-neighbor links | [Files](https://huggingface.co/datasets/Sherirto/CSTAG/tree/7e59eaee59c806a0a1119f6c432437e85cf53d0b/Children) |
+| Photo | `photo` | 48,362 | 873,793 | 12 | Product text | Co-purchase and similarity links | [Files](https://huggingface.co/datasets/Sherirto/CSTAG/tree/7e59eaee59c806a0a1119f6c432437e85cf53d0b/Photo) |
+| History | `history` | 41,551 | 503,180 | 12 | Product text | Product-neighbor links | [Files](https://huggingface.co/datasets/Sherirto/CSTAG/tree/7e59eaee59c806a0a1119f6c432437e85cf53d0b/History) |
+| Arxiv | `arxiv` | 169,343 | 2,315,598 | 40 | Titles and abstracts | Citation links | [Files](https://huggingface.co/datasets/Heinz217/GraspLLM-Datasets/tree/1bfe06949c18a9f76982a029dc2fc1e9f91a7978/ogbn-arxiv) |
 
-The [dataset guide](docs/datasets.md) lists all CLI IDs, graph sizes, and what the node text and edges represent. See the [input file layout](docs/reproduction.md#dataset-layout) to use a dataset you have already downloaded.
+See the [dataset guide](docs/datasets.md) for public import examples and version notes, and the [input layout](docs/reproduction.md#dataset-layout) for preparing other datasets.
 
 ## Degradation scenarios
 
-OpenRTAG starts with a clean graph containing node text, edges, and class labels. Scenario constructors modify one part of that input at a controlled severity. Comparing clean, degraded, and repaired inputs makes it possible to measure both the effect of the degradation and the gain from a matched repair.
+Each scenario targets one modality. The label-imbalance constructor removes nodes from smaller classes, and the loader removes their incident edges from the retained graph.
 
 | Modality | Sparsity | Noise | Imbalance |
 | --- | --- | --- | --- |
@@ -97,7 +105,7 @@ In the low- versus high-strength comparisons, the values `0.2` and `0.8` apply t
 
 ### Training and evaluation
 
-- **Splits and seeds.** The standard node split is 60% training, 20% validation, and 20% test. Label imbalance applies the node mask and splits the retained graph. Link prediction uses an 80/10/10 split of unique positive edges. The main repair results use training seeds `2025`, `2026`, and `2027` via `--seed 2025 --iter_time 3`. The node split is initialized once per runner invocation. Set `--seed 2025` separately when generating the scenario.
+- **Splits and seeds.** The standard node split is 60% training, 20% validation, and 20% test. The runner creates the split once per invocation. Use `--seed 2025 --iter_time 3` for the main repair comparisons. Set the scenario-generation seed separately. See the [experiment protocol](docs/technical-supplement.md#experiment-protocol) for run counts, hardware, timing, and evaluation.
 - **Shared classifier.** The main repair comparisons use GCN. The shared node classifier uses Adam and selects the epoch by validation accuracy before reporting its corresponding test accuracy.
 - **Method settings.** The resolved YAML supplies training and preprocessing hyperparameters. The following Cora node-classification configurations illustrate where to find them.
 
@@ -133,10 +141,6 @@ Use `--baseline base` for the unrepaired reference and select its backbone with 
 | [Label noise](config/node_classification/label_noise) | `llm_gcn`, `pignn`, `rncgln`, `rtgnn` |
 | [Label imbalance](config/node_classification/label_imbalance) | `graphsha`, `lte4g`, `tam`, `topoauc` |
 
-## Acknowledgments
-
-See the [third-party code notices](THIRD_PARTY_NOTICES.md) and [dataset sources](docs/datasets.md) for upstream projects and materials used by the benchmark.
-
 ## License
 
 The OpenRTAG code is available under the [MIT License](LICENSE). Third-party code retains its [upstream notices](THIRD_PARTY_NOTICES.md). Datasets and model weights follow their respective upstream terms.
@@ -145,7 +149,7 @@ The OpenRTAG code is available under the [MIT License](LICENSE). Third-party cod
 
 ```bibtex
 @inproceedings{dai2027openrtag,
-  title = {{OpenRTAG}: A Comprehensive Benchmark for Robust Text-Attributed Graph Learning under Data Quality Degradation},
+  title = {{OpenRTAG}: A Comprehensive Benchmark for Robust Text-Attributed Graph Learning Under Data Quality Degradation},
   author = {Dai, Yuze and Zhang, Zhihan and Zhao, Yan and Wu, Ruoyu and Li, Xunkai and Chen, Zekai and Dai, Qiangqiang and Qin, Hongchao and Li, Rong-Hua},
   booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
   year = {2027}

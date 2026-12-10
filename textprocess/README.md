@@ -72,9 +72,9 @@ The preparation step rewrites the perturbed nodes and writes a node-aligned text
 Start from the [prepared Cora input](../README.md#2-download-cora-and-encode-the-node-text), including clean text embeddings. Install the [requirements](../requirements.txt) and provide the local directory of a chat model. These commands generate the degraded graph, prepare graph-edit actions, and evaluate them with GCN.
 
 ```sh
-python data_generation.py --data_name cora --gen_types structure_noise --edge_ratio 0.4 --seed 2025
-python textprocess/methods/graphedit_prep.py --data cora --data_type structure_noise --node_ratio 0.4 --edge_ratio 0.4 --modify_ratio 0.8 --llm_model_path /path/to/chat-model --batch_size 16 --device cuda:0
-python main.py --data_name cora --data_type structure_noise --task node_classification --baseline graphedit --backbone gcn --node_ratio 0.4 --edge_ratio 0.4 --modify_ratio 0.8 --seed 2025 --iter_time 3 --preprocess_mode cache_only --device cuda:0
+python data_generation.py --data_name cora --data_root datasets --gen_types structure_noise --node_ratio 0.4 --edge_ratio 0.4 --modify_ratio 0.8 --seed 2025
+python textprocess/methods/graphedit_prep.py --data cora --data_root datasets --data_type structure_noise --node_ratio 0.4 --edge_ratio 0.4 --modify_ratio 0.8 --llm_model_path /path/to/chat-model --batch_size 16 --device cuda:0
+python main.py --data_name cora --data_root datasets --data_type structure_noise --task node_classification --baseline graphedit --backbone gcn --node_ratio 0.4 --edge_ratio 0.4 --modify_ratio 0.8 --seed 2025 --iter_time 3 --preprocess_mode cache_only --device cuda:0
 ```
 
 The second command writes `graphedit_structure_actions__nr0.4__er0.4__mr0.8.npy` under `datasets/cora/artifacts/structure_noise/`. Use the same dataset, scenario, and ratios for preprocessing and evaluation so the runner selects the matching cache.

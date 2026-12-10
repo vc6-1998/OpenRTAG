@@ -2,9 +2,11 @@
 
 This supplement accompanies the AAAI-27 paper. It documents the benchmark inputs, perturbation budgets, evaluation protocol and the data behind the Q1 label-imbalance statistic. The [reproduction guide](reproduction.md) provides commands, and the [dataset sources](datasets.md) give download and preparation instructions.
 
+[Scenario construction](#degradation-constructors) · [Experiment protocol](#experiment-protocol) · [Q1 label-imbalance data](#q1-gcn-accuracy-under-label-imbalance) · [Supplementary results](downstream-results.md)
+
 ## Datasets and inputs
 
-The [dataset guide](datasets.md#dataset-sources) describes the nine input datasets, including graph sizes, node text, edge semantics, download links, and import instructions. The base text feature vectors have 384 dimensions. Keep original node order across edges, labels, text and embeddings, and regenerate derived artifacts when switching input versions.
+The [dataset table](../README.md#datasets) lists the nine graphs and their sources. The benchmark uses 384-dimensional MiniLM text features. See the [input layout](reproduction.md#dataset-layout) for aligning labels, features, text, and graph endpoints.
 
 ## Degradation constructors
 
@@ -20,7 +22,7 @@ The [dataset guide](datasets.md#dataset-sources) describes the nine input datase
 | `label_noise` | Select `floor(node_ratio × node count)` nodes and assign a different class uniformly. Use the altered labels for training. | Training-label flip count and rate. |
 | `label_imbalance` | Remove `floor(node_ratio × class size)` nodes from classes below the median size. When none are below the median, use the smaller half of the ranked classes. Save a retention mask. The loader applies the mask, removes incident edges, remaps IDs and splits the retained graph. | Retained nodes, edges and class counts. |
 
-The main tables use `node_ratio=0.4`, `edge_ratio=0.4` and `modify_ratio=0.8`. In the low and high settings, vary `modify_ratio` for text, `edge_ratio` for structure and `node_ratio` for labels between 0.2 and 0.8. Hold the other ratios fixed. After a text perturbation, re-encode the modified text so that the evaluator consumes the corresponding semantic features. Generate component artifacts separately for the [Q5 composite scenarios](reproduction.md#composite-scenarios).
+Use the [main and low/high parameter settings](../README.md#degradation-strength). The [scenario commands](reproduction.md#scenario-construction) show how to generate inputs, encode degraded texts, and prepare [Q5 combinations](reproduction.md#composite-scenarios).
 
 Use [`scenario_validity_stats.py`](../scenario_validity_stats.py) to measure input changes before running a model. Choose the same input version, seed and ratios when generating and examining the artifacts.
 
@@ -35,7 +37,7 @@ Q1 compares traditional GNNs (GCN, GAT, and GraphSAGE), LLM-assisted TAG models,
 - **Model settings.** Use the [task, scenario, baseline and dataset configurations](../config/) for training and method-specific preprocessing parameters. For methods that consume precomputed artifacts, prepare them from the same degraded inputs and select `cache_only` for evaluation. The [preprocessing guide](../textprocess/README.md) gives working PoDA and GraphEdit examples.
 - **Evaluation.** The primary scores are accuracy for node classification, NMI for node clustering and ROC AUC for link prediction. The shared classifier uses validation accuracy for epoch selection. For label imbalance, it scores minority-class validation and test nodes in the retained graph. Check this population when comparing against a method-specific evaluator. Interpret the main table differences descriptively.
 
-**Reported differences.** A robustness drop is the clean score minus the degraded score. A repair gain is the repaired score minus the unrepaired score under the same degradation. Accuracy differences are in percentage points. Compare runs with matching evaluation populations and consult the [downstream tables](downstream-results.md) for the link-prediction split used after structure repair.
+See [reading results](reproduction.md#reading-results) for score differences and [downstream results](downstream-results.md) for the link-prediction evaluation after structure repair.
 
 ## Q1 GCN accuracy under label imbalance
 
