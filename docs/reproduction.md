@@ -1,5 +1,7 @@
 # Reproduction guide
 
+Run the commands from the OpenRTAG repository root after [installing the benchmark requirements](../README.md#1-clone-the-repository-and-install-dependencies).
+
 ## Dataset layout
 
 See the [dataset sources](datasets.md) for the nine benchmark datasets, their CLI identifiers, and instructions to import public Cora and Wiki-CS. The configuration directories specify the runs for each task.
@@ -31,7 +33,7 @@ Keep the encoder name and revision with the run. Dataset-specific files for auxi
 
 The [scenario constructors](../dataprocess/undesirable_data.py) write artifacts under each dataset's `processed/` directory. See the [technical supplement](technical-supplement.md#degradation-constructors) for the nine constructors, sampling rules, and budgets, and [experiment settings](../README.md#experiment-settings) for the main and low/high comparisons. Use matching ratios when generating artifacts and running experiments.
 
-Structure and label scenarios use the core dependencies. To generate text scenarios, install the additional dependencies and prepare the sentence tokenizer data.
+The benchmark requirements cover structure and label generation. For text generation, also install the text requirements and sentence tokenizer data.
 
 ```sh
 python -m pip install -r requirements-text.txt
@@ -93,7 +95,7 @@ If you pass a clean reference score with `--normal_ref`, the runner also records
 
 ## Node clustering and link prediction
 
-The core dependencies also support the GCN baseline for these two tasks. With Cora prepared, run:
+With [Cora prepared](../README.md#2-download-cora-and-encode-the-node-text), run the shared GCN on either task.
 
 ```sh
 python main.py --data_name cora --data_type normal --task node_clustering --baseline base --backbone gcn --device cpu --seed 2025 --log_dir log/cora_tasks

@@ -49,11 +49,20 @@ Pass model paths explicitly or set `OPENRTAG_LLAMA_PATH`, `OPENRTAG_BERT_PATH`, 
 
 ## PoDA generation and evaluation
 
-Prepare the [base and scenario embeddings](../docs/reproduction.md#dataset-layout) for `text_imbalance` with node ratio 0.4 and text modification ratio 0.8. Install the [requirements](../requirements.txt) and supply a local chat model with a tokenizer chat template and a local sentence encoder.
+Start from [Cora with clean embeddings](../README.md#2-download-cora-and-encode-the-node-text). Install the [text-scenario dependencies and tokenizer](../docs/reproduction.md#scenario-construction). Use the same sentence encoder for the clean, degraded, and repaired features. The example assumes a local chat model with a tokenizer chat template and a local directory for the sentence encoder.
+
+Generate the degraded texts and encode them before running PoDA.
+
+```sh
+python data_generation.py --data_name cora --data_root datasets --gen_types text_imbalance --seed 2025 --node_ratio 0.4 --edge_ratio 0.4 --modify_ratio 0.8
+python build_embeddings.py --data cora --data_root datasets --model_path /path/to/sentence-encoder --device cpu --skip_base
+```
+
+This prepares `x_text_0.4_0.8.npy` and `x_0.4_0.8.npy` in `datasets/cora/processed/imbalance/text/`. Then prepare and evaluate the repaired features.
 
 ```sh
 python textprocess/methods/poda_prep.py --data cora --data_root datasets --data_type text_imbalance --node_ratio 0.4 --edge_ratio 0.4 --modify_ratio 0.8 --mode prepare --device cuda:0 --llm_model_path /path/to/chat-model --embedding_model_path /path/to/sentence-encoder
-python main.py --data_name cora --data_root datasets --data_type text_imbalance --node_ratio 0.4 --edge_ratio 0.4 --modify_ratio 0.8 --baseline poda --backbone gcn --preprocess_mode cache_only --device cuda:0
+python main.py --data_name cora --data_root datasets --data_type text_imbalance --task node_classification --node_ratio 0.4 --edge_ratio 0.4 --modify_ratio 0.8 --baseline poda --backbone gcn --seed 2025 --iter_time 3 --preprocess_mode cache_only --device cuda:0
 ```
 
 The preparation step rewrites the perturbed nodes and writes a node-aligned text file and feature matrix under `datasets/cora/artifacts/text_imbalance/`. Keep the same dataset and scenario ratios for evaluation.
