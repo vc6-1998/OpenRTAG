@@ -4,19 +4,23 @@
 
 OpenRTAG is a robustness benchmark for text-attributed graph learning. Its **3 × 3 taxonomy** crosses text, structure, and labels with sparsity, noise, and imbalance to define nine degradation scenarios. The paper studies nine text-attributed graph datasets, with node classification as the main task and additional experiments on node clustering and link prediction.
 
-[Paper](https://arxiv.org/abs/2607.19108) · [Quick start](#quick-start) · [Datasets](#datasets) · [Degradation scenarios](#degradation-scenarios) · [Experiment settings](#experiment-settings) · [Experiments and methods](#benchmark-experiments) · [Citation](#citation)
+[Paper](https://arxiv.org/abs/2607.19108) · [Technical supplement](docs/technical-supplement.md) · [Quick start](#quick-start) · [Datasets](#datasets) · [Degradation scenarios](#degradation-scenarios) · [Experiment settings](#experiment-settings) · [Experiments and methods](#benchmark-experiments) · [Citation](#citation)
 
 ## Quick start
 
-### 1. Install dependencies
+This one-seed CPU example runs GCN on clean and degraded Cora. For the main tables, see [Experiment settings](#experiment-settings).
 
-Install the [requirements](requirements.txt) in a Python 3.12 environment.
+### 1. Clone the repository and install dependencies
+
+Use Python 3.12 and install the [requirements](requirements.txt) from the repository root.
 
 ```sh
+git clone https://github.com/vc6-1998/OpenRTAG.git
+cd OpenRTAG
 python -m pip install -r requirements.txt
 ```
 
-For GPU runs, select the appropriate [PyTorch build](https://pytorch.org/get-started/locally/) and use `--device cuda:0`.
+For GPU runs, install the appropriate [PyTorch build](https://pytorch.org/get-started/locally/) before installing the requirements and use `--device cuda:0`.
 
 ### 2. Download Cora and encode the node text
 
@@ -71,7 +75,7 @@ OpenRTAG starts with a clean graph containing node text, edges, and class labels
 | **Structure** | Remove a sample of same-class edges (`structure_sparsity`) | Add spurious edges (`structure_noise`) | Remove edges incident to lower-degree nodes (`structure_imbalance`) |
 | **Labels** | Reduce available supervision (`label_sparsity`) | Flip a sample of labels (`label_noise`) | Downsample smaller classes (`label_imbalance`) |
 
-The [scenario guide](docs/reproduction.md#scenario-construction) gives the selection rules and budgets for each operator. The benchmark also supports [two-factor scenarios](docs/reproduction.md#composite-scenarios) such as `text_sparsity__structure_sparsity`.
+The [scenario guide](docs/reproduction.md#scenario-construction) gives selection rules, budgets, and the extra dependencies for generating text degradations. The benchmark also supports [two-factor scenarios](docs/reproduction.md#composite-scenarios) such as `text_sparsity__structure_sparsity`.
 
 ## Experiment settings
 
@@ -104,8 +108,8 @@ In the low- versus high-strength comparisons, the values `0.2` and `0.8` apply t
 
 | Paper | Evaluation | Repository guide |
 | --- | --- | --- |
-| Q1 | Scenario validity and backbone robustness across GNNs, LLM-GNNs, and an [OpenGraph](https://github.com/HKUDS/OpenGraph) case study | [Scenario construction](docs/reproduction.md#scenario-construction) · [Experiment configurations](config/) |
-| Q2–Q4 | Effectiveness, robustness, and efficiency of scenario-matched text, structure, and label repair | [Run GraphEdit](textprocess/README.md#graphedit-preparation-and-evaluation) · [Run PoDA](textprocess/README.md#poda-generation-and-evaluation) · [Read the results](docs/reproduction.md#reading-results) |
+| Q1 | Scenario validity and backbone robustness across GNNs, LLM-GNNs, and an [OpenGraph](https://github.com/HKUDS/OpenGraph) case study | [Scenario construction](docs/reproduction.md#scenario-construction) · [Experiment configurations](config/) · [GCN label-imbalance results](docs/technical-supplement.md#q1-gcn-accuracy-under-label-imbalance) |
+| Q2–Q4 | Effectiveness, robustness, and efficiency of scenario-matched text, structure, and label repair | [Run GraphEdit](textprocess/README.md#graphedit-preparation-and-evaluation) · [Run PoDA](textprocess/README.md#poda-generation-and-evaluation) · [Read the results](docs/reproduction.md#reading-results) · [Supplementary downstream tables](docs/downstream-results.md) |
 | Q5 | Extension to node clustering, link prediction, and composite degradation | [Downstream tasks](docs/reproduction.md#node-clustering-and-link-prediction) · [Composite scenarios](docs/reproduction.md#composite-scenarios) |
 
 Select a dataset, task, scenario, and method using `--data_name`, `--task`, `--data_type`, and `--baseline`. The runner logs the resolved YAML path. For methods that use cached features or graph edits, follow the [preprocessing commands](textprocess/README.md#direct-execution) before running with `--preprocess_mode cache_only`.
