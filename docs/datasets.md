@@ -2,17 +2,17 @@
 
 Use the Hugging Face links below to open the source files for each dataset. Counts describe the benchmark's clean graphs. Edge entries are counted after the loader makes the graph undirected and removes duplicate entries.
 
-| OpenRTAG ID | Nodes | Edge entries | Classes | Hugging Face |
-| --- | ---: | ---: | ---: | --- |
-| `cora` | 2,708 | 10,556 | 7 | [Files](https://huggingface.co/datasets/Graph-COM/Text-Attributed-Graphs/tree/c9fc08d286d11f164ea8cb61ded3179d23037f05/cora) |
-| `citeseer` | 3,186 | 8,450 | 6 | [Files](https://huggingface.co/datasets/Graph-COM/Text-Attributed-Graphs/tree/c9fc08d286d11f164ea8cb61ded3179d23037f05/citeseer) |
-| `instagram` | 11,339 | 144,010 | 2 | [Files](https://huggingface.co/datasets/Allen-UQ/CNY-data/blob/99f2dc0b46da19f76a3830fa264105e533c33f70/raw_datasets/instagram.pt) |
-| `wikics` | 11,701 | 431,726 | 10 | [Files](https://huggingface.co/datasets/Graph-COM/Text-Attributed-Graphs/tree/c9fc08d286d11f164ea8cb61ded3179d23037f05/wikics) |
-| `pubmed` | 19,717 | 88,648 | 3 | [Files](https://huggingface.co/datasets/Graph-COM/Text-Attributed-Graphs/tree/c9fc08d286d11f164ea8cb61ded3179d23037f05/pubmed) |
-| `children` | 23,327 | 240,604 | 12 | [Files](https://huggingface.co/datasets/Sherirto/CSTAG/tree/7e59eaee59c806a0a1119f6c432437e85cf53d0b/Children) |
-| `photo` | 48,362 | 873,793 | 12 | [Files](https://huggingface.co/datasets/Sherirto/CSTAG/tree/7e59eaee59c806a0a1119f6c432437e85cf53d0b/Photo) |
-| `history` | 41,551 | 503,180 | 12 | [Files](https://huggingface.co/datasets/Sherirto/CSTAG/tree/7e59eaee59c806a0a1119f6c432437e85cf53d0b/History) |
-| `arxiv` | 169,343 | 2,315,598 | 40 | [Files](https://huggingface.co/datasets/Heinz217/GraspLLM-Datasets/tree/1bfe06949c18a9f76982a029dc2fc1e9f91a7978/ogbn-arxiv) |
+| Dataset | CLI ID | Nodes | Edge entries | Classes | Node text | Graph relation | Hugging Face |
+| --- | --- | ---: | ---: | ---: | --- | --- | --- |
+| Cora | `cora` | 2,708 | 10,556 | 7 | Paper text | Citation links | [Files](https://huggingface.co/datasets/Graph-COM/Text-Attributed-Graphs/tree/c9fc08d286d11f164ea8cb61ded3179d23037f05/cora) |
+| CiteSeer | `citeseer` | 3,186 | 8,450 | 6 | Paper text | Citation links | [Files](https://huggingface.co/datasets/Graph-COM/Text-Attributed-Graphs/tree/c9fc08d286d11f164ea8cb61ded3179d23037f05/citeseer) |
+| Instagram | `instagram` | 11,339 | 144,010 | 2 | User profile text | Social links | [Files](https://huggingface.co/datasets/Allen-UQ/CNY-data/blob/99f2dc0b46da19f76a3830fa264105e533c33f70/raw_datasets/instagram.pt) |
+| Wiki-CS | `wikics` | 11,701 | 431,726 | 10 | Wikipedia article text | Hyperlinks | [Files](https://huggingface.co/datasets/Graph-COM/Text-Attributed-Graphs/tree/c9fc08d286d11f164ea8cb61ded3179d23037f05/wikics) |
+| PubMed | `pubmed` | 19,717 | 88,648 | 3 | Titles and abstracts | Citation links | [Files](https://huggingface.co/datasets/Graph-COM/Text-Attributed-Graphs/tree/c9fc08d286d11f164ea8cb61ded3179d23037f05/pubmed) |
+| Children | `children` | 23,327 | 240,604 | 12 | Product text | Product-neighbor links | [Files](https://huggingface.co/datasets/Sherirto/CSTAG/tree/7e59eaee59c806a0a1119f6c432437e85cf53d0b/Children) |
+| Photo | `photo` | 48,362 | 873,793 | 12 | Product text | Co-purchase and similarity links | [Files](https://huggingface.co/datasets/Sherirto/CSTAG/tree/7e59eaee59c806a0a1119f6c432437e85cf53d0b/Photo) |
+| History | `history` | 41,551 | 503,180 | 12 | Product text | Product-neighbor links | [Files](https://huggingface.co/datasets/Sherirto/CSTAG/tree/7e59eaee59c806a0a1119f6c432437e85cf53d0b/History) |
+| Arxiv | `arxiv` | 169,343 | 2,315,598 | 40 | Titles and abstracts | Citation links | [Files](https://huggingface.co/datasets/Heinz217/GraspLLM-Datasets/tree/1bfe06949c18a9f76982a029dc2fc1e9f91a7978/ogbn-arxiv) |
 
 ### Preparation notes
 

@@ -61,19 +61,13 @@ The output directory contains a text log and a metrics JSON for each run, plus t
 
 ## Datasets
 
-| Dataset | CLI ID | Nodes | Classes | Hugging Face |
-| --- | --- | ---: | ---: | --- |
-| Cora | `cora` | 2,708 | 7 | [Files](https://huggingface.co/datasets/Graph-COM/Text-Attributed-Graphs/tree/c9fc08d286d11f164ea8cb61ded3179d23037f05/cora) |
-| CiteSeer | `citeseer` | 3,186 | 6 | [Files](https://huggingface.co/datasets/Graph-COM/Text-Attributed-Graphs/tree/c9fc08d286d11f164ea8cb61ded3179d23037f05/citeseer) |
-| Instagram | `instagram` | 11,339 | 2 | [Files](https://huggingface.co/datasets/Allen-UQ/CNY-data/blob/99f2dc0b46da19f76a3830fa264105e533c33f70/raw_datasets/instagram.pt) |
-| Wiki-CS | `wikics` | 11,701 | 10 | [Files](https://huggingface.co/datasets/Graph-COM/Text-Attributed-Graphs/tree/c9fc08d286d11f164ea8cb61ded3179d23037f05/wikics) |
-| PubMed | `pubmed` | 19,717 | 3 | [Files](https://huggingface.co/datasets/Graph-COM/Text-Attributed-Graphs/tree/c9fc08d286d11f164ea8cb61ded3179d23037f05/pubmed) |
-| Children | `children` | 23,327 | 12 | [Files](https://huggingface.co/datasets/Sherirto/CSTAG/tree/7e59eaee59c806a0a1119f6c432437e85cf53d0b/Children) |
-| Photo | `photo` | 48,362 | 12 | [Files](https://huggingface.co/datasets/Sherirto/CSTAG/tree/7e59eaee59c806a0a1119f6c432437e85cf53d0b/Photo) |
-| History | `history` | 41,551 | 12 | [Files](https://huggingface.co/datasets/Sherirto/CSTAG/tree/7e59eaee59c806a0a1119f6c432437e85cf53d0b/History) |
-| Arxiv | `arxiv` | 169,343 | 40 | [Files](https://huggingface.co/datasets/Heinz217/GraspLLM-Datasets/tree/1bfe06949c18a9f76982a029dc2fc1e9f91a7978/ogbn-arxiv) |
+Download the source files from Hugging Face.
 
-The counts describe the benchmark graphs. See the [dataset guide](docs/datasets.md) for edge counts and import examples, and the [input file layout](docs/reproduction.md#dataset-layout) to use a dataset you have already downloaded.
+- **Citation graphs** · [Cora](https://huggingface.co/datasets/Graph-COM/Text-Attributed-Graphs/tree/c9fc08d286d11f164ea8cb61ded3179d23037f05/cora) · [CiteSeer](https://huggingface.co/datasets/Graph-COM/Text-Attributed-Graphs/tree/c9fc08d286d11f164ea8cb61ded3179d23037f05/citeseer) · [PubMed](https://huggingface.co/datasets/Graph-COM/Text-Attributed-Graphs/tree/c9fc08d286d11f164ea8cb61ded3179d23037f05/pubmed) · [Arxiv](https://huggingface.co/datasets/Heinz217/GraspLLM-Datasets/tree/1bfe06949c18a9f76982a029dc2fc1e9f91a7978/ogbn-arxiv)
+- **Wikipedia and social graphs** · [Wiki-CS](https://huggingface.co/datasets/Graph-COM/Text-Attributed-Graphs/tree/c9fc08d286d11f164ea8cb61ded3179d23037f05/wikics) · [Instagram](https://huggingface.co/datasets/Allen-UQ/CNY-data/blob/99f2dc0b46da19f76a3830fa264105e533c33f70/raw_datasets/instagram.pt)
+- **Product graphs** · [Children](https://huggingface.co/datasets/Sherirto/CSTAG/tree/7e59eaee59c806a0a1119f6c432437e85cf53d0b/Children) · [History](https://huggingface.co/datasets/Sherirto/CSTAG/tree/7e59eaee59c806a0a1119f6c432437e85cf53d0b/History) · [Photo](https://huggingface.co/datasets/Sherirto/CSTAG/tree/7e59eaee59c806a0a1119f6c432437e85cf53d0b/Photo)
+
+The [dataset guide](docs/datasets.md) lists all CLI IDs, graph sizes, and what the node text and edges represent. See the [input file layout](docs/reproduction.md#dataset-layout) to use a dataset you have already downloaded.
 
 ## Degradation scenarios
 

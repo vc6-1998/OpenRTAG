@@ -4,19 +4,7 @@ This supplement accompanies the AAAI-27 paper. It documents the benchmark inputs
 
 ## Datasets and inputs
 
-| Dataset | Node text | Graph relation |
-| --- | --- | --- |
-| Cora | Paper text | Citation links |
-| CiteSeer | Paper text | Citation links |
-| PubMed | Titles and abstracts | Citation links |
-| Wiki-CS | Wikipedia article text | Hyperlinks |
-| Instagram | User profile text | Social links |
-| Children | Product text | Product-neighbor links |
-| History | Product text | Product-neighbor links |
-| Photo | Product text | Co-purchase and similarity links |
-| Arxiv | Titles and abstracts | Citation links |
-
-The [dataset guide](datasets.md) lists node, edge, and class counts, download links, and import instructions. The base text feature vectors have 384 dimensions. Keep original node order across edges, labels, text and embeddings, and regenerate derived artifacts when switching input versions.
+The [dataset guide](datasets.md#dataset-sources) describes the nine input datasets, including graph sizes, node text, edge semantics, download links, and import instructions. The base text feature vectors have 384 dimensions. Keep original node order across edges, labels, text and embeddings, and regenerate derived artifacts when switching input versions.
 
 ## Degradation constructors
 
